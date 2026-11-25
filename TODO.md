@@ -1,62 +1,25 @@
 # Personal Best: agent TODO
 
-Updated 25 November 2026. Only outstanding work an agent can do alone belongs
-here: bug fixes, required improvements and next steps. Player observation
-sessions, listening and publishing are left out on purpose. Remove a task
-when it is done. The evidence behind sections 2 to 4 is in
-[NEXT_STEPS](NEXT_STEPS.md); the wider plan is in
-[FULL_GAME_PLAN](FULL_GAME_PLAN.md).
+Roster selection, the full-season input tour and save recovery are in place. Focus on
+compatibility across revisions and process restarts.
 
-Review basis (16 November): `parse_all`, the headless editor import and
-`season_sim` all run clean. The section 1 bugs (week-12 orders, reopening a
-finished season, failed saves, save validation, the headless save check) were
-fixed on 25 November; `tools/save_check.gd` covers them.
+## Next agent tasks for Steam
 
-## 2. Required improvements
+- [ ] Verify pre-roster seasons still load. Generate an isolated planner save using
+  `b9dc228^`, open it with the current game and advance one week. Check Jordan and Peg
+  retain their IDs, routines, cash and week. Cover any compatibility fix in
+  `tools/save_check.gd`.
 
-Section 2 is done (25 November).
+- [ ] Exercise a custom roster across a desktop restart. The full-season input tour
+  switches saving off. Drive a maximum-size legal roster through the first planner
+  checkpoint in the extracted Windows build, close the process, then Continue. Confirm
+  every selected client returns in order with the same plan and the next coaching session
+  names the right client.
 
-## 3. Verification an agent can do
-
-Done 25 November: `tools/input_tour.gd` played a whole season by pad and
-rebound keys (1,223 coaching presses, 130 d-pad moves) and reached chart
-explanations on the planner, wrap-up and finale.
-Browser pass done 25 November (startup, save and reload in Chrome; the
-console shows no audio warnings, but audio was not listened to). The exercise
-copy is sourced in `docs/EXERCISE_SOURCES.md`.
-
-## 4. Next steps (the roster)
-
-Done 25 November: roster selection (`scripts/core/roster_rules.gd`, the roster
-screen), eight clients, compact multi-client planner, week and finale layouts,
-and `season_sim` across five rosters with goals per client and policy.
-
-## Screen fit: a real 1920x1080 layout (from spiritwright, 18 Nov 2026)
-
-Spiritwright (commit `4a335a1`) now lays out at 1920x1080 on a 1080p screen
-instead of stretching a 1280x720 layout by 1.5x, so bigger screens show more
-room, not bigger text. How it works: `project.godot` has a 1920x1080 viewport
-with `stretch/mode="canvas_items"` and `stretch/aspect="expand"`, and
-`scripts/ui/screen_fit.gd` (started from `main.gd`'s `_ready` with
-`ScreenFit.watch(get_tree().root)`) sets `root.content_scale_size` on every
-resize. Windows between 1280x720 and 1920x1080 get one layout unit per
-pixel. Larger screens are scaled up so the layout stays at least 1920x1080
-(4K doubles), and smaller ones are shrunk to a 1280x720 layout. The Interface
-size setting (`content_scale_factor`) still multiplies on top. Use the
-toolkit's `res://addons/hatchery/settings/screen_fit.gd` (it also handles
-high-DPI screens and takes the smallest layout as an argument) rather than
-copying spiritwright's file.
-
-Done 25 November: a 1920x1080 viewport with `expand`, the toolkit's
-`ScreenFit` mounted in `main.gd` with a 1280x800 floor, `shed_kit.gd`
-reads no fixed size, the settings panel reads fine at 1920, and every screen
-was captured and looked at in 1920x1080, 1600x900, 1280x720 and 1280x800
-(`docs/verification/size_*`). Resizing mid-screen follows (no layout reads
-its size once).
-
-The web build was played in Chrome on 25 November in a maximised 1920-wide
-window and a 900x600 frame: both lay out, the small one shrinks to the
-1280x800 floor.
+- [ ] Verify the packaged finale pays once. From a disposable final-week save, complete
+  the marathon, record each result and the cash balance, quit and reopen the finale.
+  Compare those values after Continue and capture the result screen. Record the build hash
+  and observed results in `docs/NEXT_STEPS.md`.
 
 ## Rules that still hold
 
