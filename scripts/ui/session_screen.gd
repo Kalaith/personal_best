@@ -37,6 +37,8 @@ const MINIGAME_HOWTO: Dictionary = {
 
 var game: RefCounted
 var sim: RefCounted
+## The coaching sounds, set by main; null in tools that build the screen alone.
+var sounds: Node
 ## "intro", "running", "result" or "done".
 var state: String = "intro"
 var _view: GymView
@@ -226,8 +228,10 @@ func _run_beat(beat: Dictionary) -> void:
 func _on_stopped(position: float, visible: bool) -> void:
 	if state != "running":
 		return
-	var kind: String = sim.prompt().kind
+	var beat: Dictionary = sim.prompt()
+	var kind: String = beat.kind
 	var outcome: Dictionary = sim.press(position, visible)
+	_play_outcome(beat, outcome)
 	if kind == "check_in":
 		_view.react(BodyLanguage.reaction(String(sim.check_in.question), _stance))
 	_bar.flash(Style.tone_color(outcome.tone))
@@ -235,6 +239,20 @@ func _on_stopped(position: float, visible: bool) -> void:
 	_refresh_client()
 	_wait = PEAK_RESULT_SECONDS if kind == "peak" or kind == "check_in" else RESULT_SECONDS
 	state = "result"
+
+
+## The stop tick, then how the call went. Holding back or stopping on red
+## gets its own settling sound, so the careful call never sounds like a loss.
+func _play_outcome(beat: Dictionary, outcome: Dictionary) -> void:
+	if sounds == null:
+		return
+	sounds.cue("stop")
+	var cue: String = "right" if outcome.tone == "good" else "wrong"
+	if outcome.tone == "good" and beat.get("signal") == "red":
+		cue = "safe_stop"
+	get_tree().create_timer(0.07).timeout.connect(func() -> void:
+		if is_instance_valid(sounds):
+			sounds.cue(cue))
 
 
 func _add_feedback(outcome: Dictionary) -> void:

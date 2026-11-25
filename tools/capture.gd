@@ -123,7 +123,7 @@ func tour() -> void:
 	await frames(10)
 	await shot("18_title_finished_season")
 	# Let the audio server release the theme so the run ends without leaks.
-	main.stop_music()
+	main.stop_audio()
 	await seconds(0.15)
 
 

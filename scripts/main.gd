@@ -29,6 +29,7 @@ const WeekScreen = preload("res://scripts/ui/week_screen.gd")
 const RaceScreen = preload("res://scripts/ui/race_screen.gd")
 const FinaleScreen = preload("res://scripts/ui/finale_screen.gd")
 const SaveFailedScreen = preload("res://scripts/ui/save_failed_screen.gd")
+const CoachSounds = preload("res://scripts/ui/coach_sounds.gd")
 const SignalsClient = preload("res://addons/hatchery/telemetry/signals_client.gd")
 const SignalsConfig = preload("res://addons/hatchery/telemetry/signals_config.gd")
 const RunReport = preload("res://scripts/ui/run_report.gd")
@@ -55,6 +56,8 @@ var _arrived: Array = []
 var _notice: String = ""
 var _fade: ColorRect
 var _music: AudioStreamPlayer
+## Coaching, shop and milestone sounds on the Effects bus.
+var sounds: CoachSounds
 
 
 func _ready() -> void:
@@ -65,6 +68,8 @@ func _ready() -> void:
 	settings.load_and_apply()
 	_start_analytics()
 	_start_music()
+	sounds = CoachSounds.new()
+	add_child(sounds)
 	if not catalog.load_all():
 		var error: Label = Style.ui.wrapped("Personal Best could not load its data:\n" + "\n".join(catalog.errors), 16, Style.RED)
 		error.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -99,12 +104,14 @@ func _start_music() -> void:
 ## playback on its next mix, so quitting while it plays leaves the stream
 ## alive at exit. The window's close button comes here too.
 func quit_game() -> void:
-	stop_music()
+	stop_audio()
 	await get_tree().create_timer(0.15).timeout
 	get_tree().quit()
 
 
-func stop_music() -> void:
+func stop_audio() -> void:
+	if sounds != null:
+		sounds.stop_all()
 	if _music != null:
 		_music.stop()
 		_music.stream = null
@@ -256,7 +263,7 @@ func show_intake() -> void:
 	if game.intake_done >= game.clients.size():
 		game.phase = "planner"
 		_arrived = WeekRules.begin_week(game)
-		_save_or_hold(show_planner)
+		_save_or_hold(_open_week)
 		return
 	var state: RefCounted = game.clients[game.intake_done]
 	var intake := IntakeScreen.new()
@@ -318,6 +325,7 @@ func _buy(id: String) -> void:
 		show_shop("%s was not bought: the season could not be saved (%s). Your money is back." % [catalog.equipment_name(id), save.last_error()])
 		return
 	analytics.milestone_once("first_shop_purchase")
+	sounds.cue("purchase")
 	show_shop()
 
 
@@ -343,6 +351,7 @@ func _next_session() -> void:
 	var sim := SessionSim.new(game, state, state.booked_day)
 	var screen := SessionScreen.new()
 	screen.setup(game, sim)
+	screen.sounds = sounds
 	screen.finished.connect(func() -> void: _session_finished(sim))
 	fade_through(func() -> void: _show(screen), 0.2)
 
@@ -362,7 +371,10 @@ func _end_week() -> void:
 	screen.setup(game, summary)
 	screen.continued.connect(func() -> void: _after_week(summary))
 	var hold: float = 1.0 if not summary.milestone.is_empty() else 0.3
-	fade_through(func() -> void: _show(screen), hold)
+	fade_through(func() -> void:
+		_show(screen)
+		if not summary.milestone.is_empty():
+			sounds.cue("milestone"), hold)
 
 
 func _after_week(summary: Dictionary) -> void:
@@ -374,7 +386,14 @@ func _after_week(summary: Dictionary) -> void:
 			_show_race(summary.marathon, 0))
 		return
 	_arrived = WeekRules.begin_week(game)
-	_save_or_hold(show_planner)
+	_save_or_hold(_open_week)
+
+
+## The planner on a new week, with a knock at the door if kit arrived.
+func _open_week() -> void:
+	show_planner()
+	if not _arrived.is_empty():
+		sounds.cue("delivery")
 
 
 # --- Race day ---------------------------------------------------------------

@@ -21,9 +21,6 @@ fixed on 25 November; `tools/save_check.gd` covers them.
   context and reachable by focus, not only by tooltip.
 - [ ] **Repeat exercise cards less** after the introduction, with a button
   to see the instructions again.
-- [ ] **Coaching sounds** (stopped bar, right and wrong call, safe red
-  stop, milestone, purchase and delivery) with an effects volume beside
-  Music. Everything stays readable muted.
 
 ## 3. Verification an agent can do
 
