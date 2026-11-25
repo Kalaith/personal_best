@@ -1,6 +1,7 @@
 extends Control
-## The end of the season: both clients' journeys side by side, so the player can
-## see how differently they needed coaching toward the same race. Each journey is
+## The end of the season: every client's journey side by side (three to a row
+## and scrolling for larger rosters), so the player can see how differently
+## they needed coaching toward the same race. Each journey is
 ## a readiness line across the twelve weeks (a dot per mini goal) and the shape
 ## their attributes finished in against what the goal needed.
 const Balance = preload("res://addons/hatchery/core/balance.gd")
@@ -16,6 +17,8 @@ signal title_requested
 
 var game: RefCounted
 var results: Array = []
+## Three or more clients: cards in a scrolling three-column grid.
+var compact: bool = false
 
 
 func setup(owner: RefCounted, race_results: Array) -> void:
@@ -48,12 +51,27 @@ func _ready() -> void:
 	view.client_x = 0.66
 	view.set_activity("shed", "wave", 0.6)
 	column.add_child(view)
-	var cards: HBoxContainer = Style.ui.hbox(14)
-	cards.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	column.add_child(cards)
+	compact = results.size() > 2
+	var cards: Container
+	if compact:
+		var scroll := ScrollContainer.new()
+		scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		column.add_child(scroll)
+		var grid := GridContainer.new()
+		grid.columns = 3
+		grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		grid.add_theme_constant_override("h_separation", 12)
+		grid.add_theme_constant_override("v_separation", 12)
+		scroll.add_child(grid)
+		cards = grid
+	else:
+		cards = Style.ui.hbox(14)
+		cards.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		column.add_child(cards)
 	for result in results:
 		cards.add_child(_journey(result))
-	column.add_child(Style.ui.wrapped("Same race, same twelve weeks, different people. This prototype ends here.", 16))
+	column.add_child(Style.ui.wrapped("Same race, same twelve weeks, different people. Pick a new roster and do it again.", 16))
 	var buttons: HBoxContainer = Style.ui.hbox(12)
 	buttons.alignment = BoxContainer.ALIGNMENT_END
 	column.add_child(buttons)
@@ -94,13 +112,13 @@ func _journey(result: Dictionary) -> PanelContainer:
 	outcome.add_child(earned)
 	var body: HBoxContainer = Style.ui.hbox(8)
 	inner.add_child(body)
-	var line: Control = Charts.journey(_points(client, made), 260.0, "Readiness each week. Dots mark the mini goals (green passed, red missed); the dashed line is 90%, where the goal time is in reach.")
+	var line: Control = Charts.journey(_points(client, made), 170.0 if compact else 260.0, "Readiness each week. Dots mark the mini goals (green passed, red missed); the dashed line is 90%, where the goal time is in reach.")
 	line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.add_child(line)
 	var values: Dictionary = {}
 	for attribute in client.attributes:
 		values[attribute] = client.attributes[attribute]
-	body.add_child(Charts.radar(game.catalog, values, client.def.requirements, 230.0, "Where they finished (shape) against what the goal needed (white line)."))
+	body.add_child(Charts.radar(game.catalog, values, client.def.requirements, 140.0 if compact else 230.0, "Where they finished (shape) against what the goal needed (white line)."))
 	return panel
 
 

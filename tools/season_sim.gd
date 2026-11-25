@@ -22,6 +22,16 @@ const COACHES: Dictionary = {
 	"careless": {"perfect": 0.1, "good": 0.45, "right": 0.5, "push_always": true, "buys": []},
 }
 const SEEDS: Array[int] = [11, 22, 33, 44, 55, 66, 77, 88]
+## Rosters each coach plays every seed with; [] is the introductory pair,
+## whose seasons are printed line by line. The rest only add to the per-client
+## tally, so every client is measured in more than one company.
+const ROSTERS: Array = [
+	[],
+	["amara", "dev", "sione", "hannah", "mei"],
+	["frank", "mei", "peg"],
+	["jordan", "hannah", "dev", "amara", "frank"],
+	["sione", "peg", "amara"],
+]
 ## Pass `-- trace` after the script to print every week of the first good season.
 var trace: bool = OS.get_cmdline_user_args().has("trace")
 
@@ -35,18 +45,24 @@ func _init() -> void:
 	for coach in COACHES:
 		var totals: Dictionary = {}
 		print("== %s coach ==" % coach)
-		for seed_value in SEEDS:
-			var line: String = _season(catalog, COACHES[coach], seed_value, totals)
-			print(line)
-			trace = false
-		for id in totals:
-			print("  %s: %s" % [id, totals[id]])
+		for roster in ROSTERS:
+			for seed_value in SEEDS:
+				var line: String = _season(catalog, COACHES[coach], seed_value, totals, roster)
+				if roster.is_empty():
+					print(line)
+				trace = false
+		print("  goals per client (%s coach, %d rosters x %d seeds):" % [coach, ROSTERS.size(), SEEDS.size()])
+		var names: Array = totals.keys()
+		names.sort()
+		for key in names:
+			var tally: Dictionary = totals[key]
+			print("    %-7s goal %2d/%-2d  finished %2d  mean readiness %3d%%  mean time %s" % [key, tally.goals, tally.runs, tally.finished, int(round(tally.readiness / tally.runs)), Readiness.format_minutes(tally.minutes / maxf(1.0, tally.finished))])
 	quit(0)
 
 
-func _season(catalog: Catalog, coach: Dictionary, seed_value: int, totals: Dictionary) -> String:
+func _season(catalog: Catalog, coach: Dictionary, seed_value: int, totals: Dictionary, roster: Array = []) -> String:
 	var game := GameState.new(catalog)
-	game.new_game(seed_value)
+	game.new_game(seed_value, roster)
 	game.phase = "planner"
 	var policy := RandomNumberGenerator.new()
 	policy.seed = seed_value * 7 + 1
@@ -78,10 +94,13 @@ func _season(catalog: Catalog, coach: Dictionary, seed_value: int, totals: Dicti
 	for result in summary.marathon:
 		parts.append("%s %s %s" % [result.client_name, result.time, "GOAL" if result.achieved else ("DNF" if result.withdrew else "miss")])
 		var key: String = result.client_name
-		var tally: Dictionary = totals.get(key, {"goals": 0, "runs": 0, "readiness": 0.0})
+		var tally: Dictionary = totals.get(key, {"goals": 0, "runs": 0, "finished": 0, "readiness": 0.0, "minutes": 0.0})
 		tally.goals += 1 if result.achieved else 0
 		tally.runs += 1
-		tally.readiness += result.readiness / SEEDS.size()
+		tally.readiness += result.readiness
+		if result.finished:
+			tally.finished += 1
+			tally.minutes += result.minutes
 		totals[key] = tally
 	parts.append("$%d" % game.cash)
 	return "  seed %d: %s" % [seed_value, " | ".join(parts)]

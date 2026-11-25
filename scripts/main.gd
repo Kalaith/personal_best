@@ -31,6 +31,9 @@ const FinaleScreen = preload("res://scripts/ui/finale_screen.gd")
 const SaveFailedScreen = preload("res://scripts/ui/save_failed_screen.gd")
 const CoachSounds = preload("res://scripts/ui/coach_sounds.gd")
 const PracticeScreen = preload("res://scripts/ui/practice_screen.gd")
+const ExplainFocus = preload("res://scripts/ui/explain_focus.gd")
+const RosterScreen = preload("res://scripts/ui/roster_screen.gd")
+const RosterRules = preload("res://scripts/core/roster_rules.gd")
 const SignalsClient = preload("res://addons/hatchery/telemetry/signals_client.gd")
 const SignalsConfig = preload("res://addons/hatchery/telemetry/signals_config.gd")
 const RunReport = preload("res://scripts/ui/run_report.gd")
@@ -130,6 +133,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _show(next: Control, back: Callable = Callable()) -> void:
 	close_settings()
 	screens.show(next, back)
+	ExplainFocus.watch(next)
 	if next.has_signal("settings_requested"):
 		next.connect("settings_requested", open_settings)
 	move_child(_fade, -1)
@@ -147,14 +151,19 @@ func close_settings() -> void:
 
 
 ## Fades to black, runs `between` (which swaps the screen) and fades back.
+## Buttons ignore every input while it runs, so a second press cannot start
+## the same step twice.
 func fade_through(between: Callable, hold: float = 0.4) -> void:
 	_fade.mouse_filter = Control.MOUSE_FILTER_STOP
+	get_viewport().gui_disable_input = true
 	var tween: Tween = create_tween()
 	tween.tween_property(_fade, "color:a", 1.0, 0.6)
 	tween.tween_callback(between)
 	tween.tween_interval(hold)
 	tween.tween_property(_fade, "color:a", 0.0, 0.6)
-	tween.tween_callback(func() -> void: _fade.mouse_filter = Control.MOUSE_FILTER_IGNORE)
+	tween.tween_callback(func() -> void:
+		_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		get_viewport().gui_disable_input = false)
 
 
 # --- Title -----------------------------------------------------------------
@@ -188,10 +197,30 @@ func show_title() -> void:
 	_show(title)
 
 
+## A new season starts by choosing who trains in it.
 func _new_season() -> void:
+	show_roster()
+
+
+func show_roster() -> void:
+	var roster := RosterScreen.new()
+	roster.setup(game, _last_roster())
+	roster.chosen.connect(_start_season)
+	roster.back_requested.connect(show_title)
+	_show(roster, show_title)
+
+
+## The roster of the season in memory, to start the next one from.
+func _last_roster() -> Array:
+	return game.clients.map(func(state: RefCounted) -> String: return state.id) if not game.clients.is_empty() else []
+
+
+func _start_season(ids: Array) -> void:
 	_report_abandoned()
 	# The only place a seed is chosen; the rules never read the clock.
-	game.new_game(hash([Balance.integer("campaign.seed"), Time.get_ticks_usec(), Time.get_unix_time_from_system()]))
+	if not RosterRules.start(game, hash([Balance.integer("campaign.seed"), Time.get_ticks_usec(), Time.get_unix_time_from_system()]), ids):
+		show_roster()
+		return
 	_save_or_hold(func() -> void:
 		analytics.run_started(RunReport.started(game))
 		show_intake())

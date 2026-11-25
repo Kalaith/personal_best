@@ -52,7 +52,7 @@ func _ready() -> void:
 	var heading: Label = Style.ui.heading("Personal Best", 54)
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(heading)
-	var tagline: Label = Style.ui.wrapped("You train people out of a backyard shed. Two of them want to run the same marathon in twelve weeks. They could hardly be more different.", 19, Style.PAPER)
+	var tagline: Label = Style.ui.wrapped("You train people out of a backyard shed. Up to five of them want to run the same marathon in twelve weeks, and no two need the same coaching.", 19, Style.PAPER)
 	tagline.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(tagline)
 	var how: Label = Style.ui.wrapped("Plan each client's routine, then coach them through sessions with one sliding bar: press %s, click or A to stop the marker in the right zone. At peak moments, read their face and signal colour, then push or hold back. Pushing harder is not always right." % GameSettings.coach_key(), 15)

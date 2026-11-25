@@ -39,6 +39,9 @@ func tour() -> void:
 	await shot("01c_settings_controls")
 	main.close_settings()
 	main._new_season()
+	await frames(10)
+	await shot("01d_roster")
+	main.screens.current.chosen.emit(main.screens.current.selected)
 	await seconds(1.4)
 	await shot("02_intake_walk")
 	await seconds(2.0)
@@ -128,6 +131,7 @@ func tour() -> void:
 	main._show(title)
 	await frames(10)
 	await shot("18_title_finished_season")
+	await _five_client_season()
 	# Let the audio server release the theme so the run ends without leaks.
 	main.stop_audio()
 	await seconds(0.15)
@@ -154,6 +158,32 @@ func _play_practice() -> void:
 			await shot("07e_practice_red")
 	practice._wait = 0.0
 	await seconds(1.6)
+
+
+## A full roster of five, past intake, through the planner, the first mini
+## goal and the finale, to check every multi-client layout.
+func _five_client_season() -> void:
+	var game: RefCounted = main.game
+	load("res://scripts/core/roster_rules.gd").start(game, 99, ["amara", "dev", "sione", "hannah", "mei"])
+	for state in game.clients:
+		state.routine = RoutineRules.suggested(state, game.block().id, game)
+		state.routine_block = game.block().id
+	game.intake_done = game.clients.size()
+	game.phase = "planner"
+	main._arrived = WeekRules.begin_week(game)
+	main.show_planner()
+	await frames(10)
+	await shot("19_planner_five")
+	await _auto_weeks(4)
+	await shot("20_mini_goal_five")
+	await _auto_weeks(12)
+	for i in range(game.clients.size()):
+		main.screens.current.continued.emit()
+		await seconds(2.4)
+	await shot("21_race_last_of_five")
+	main.screens.current.continued.emit()
+	await seconds(1.6)
+	await shot("22_finale_five")
 
 
 ## Runs `action` with every save refused, as a full disk would.

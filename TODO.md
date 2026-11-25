@@ -19,26 +19,18 @@ Section 2 is done (25 November).
 ## 3. Verification an agent can do
 
 - [ ] **Pad and rebound keys through a whole season** by scripted input in
-  the capture tour, including the chart explanations.
-- [ ] **Browser pass.** `.\publish.ps1 -BuildOnly`, serve the web build
-  locally and check startup, audio starting after the first click, a save
-  and a reload in Chrome.
-- [ ] **Source the educational copy.** Check each exercise card against
-  public exercise guidance, note the source in `docs/`, and mark what is a
-  game abstraction.
+  the capture tour, including the chart explanations. `tools/input_tour.gd`
+  exists; it has not yet finished a whole season cleanly.
+
+Browser pass done 25 November (startup, save and reload in Chrome; the
+console shows no audio warnings, but audio was not listened to). The exercise
+copy is sourced in `docs/EXERCISE_SOURCES.md`.
 
 ## 4. Next steps (the roster)
 
-- [ ] **Roster selection and capacity** in the core rules, with a planner
-  layout that holds five clients at 1280x800 (cards are one unscrolled row
-  today).
-- [ ] **Six more clients** to make the designed eight, using the current
-  attributes, exercises and assessment model, each with a distinct coaching
-  need. Age, gender and size never decide ability.
-- [ ] **Reword the finale** ("This prototype ends here.") once the roster
-  lands.
-- [ ] **Extend `season_sim`** to varied roster combinations and report
-  goals per client and policy, as it does for Jordan and Peg.
+Done 25 November: roster selection (`scripts/core/roster_rules.gd`, the roster
+screen), eight clients, compact multi-client planner, week and finale layouts,
+and `season_sim` across five rosters with goals per client and policy.
 
 ## Screen fit: a real 1920x1080 layout (from spiritwright, 18 Nov 2026)
 

@@ -65,6 +65,8 @@ func _valid(data: Dictionary) -> bool:
 		rules.list(game, key)
 	if rules.list(game, "clients", false):
 		rules.unique_ids(game.clients)
+		if (game.clients as Array).size() > Balance.integer("gym.base_capacity"):
+			rules.fail("more clients than the shed holds")
 		rules.integer_between(game, "intake_done", 0, (game.clients as Array).size())
 	if not errors.is_empty():
 		return false

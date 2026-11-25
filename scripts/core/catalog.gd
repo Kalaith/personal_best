@@ -16,7 +16,7 @@ const LOADS: Array[String] = ["easy", "moderate", "hard"]
 const BLOCKS: Array[String] = ["base", "build", "peak", "taper"]
 ## Balance paths read by the rules; checked at startup.
 const BALANCE_PATHS: Array[String] = [
-	"campaign.weeks", "campaign.start_cash", "campaign.seed", "campaign.days", "campaign.blocks",
+	"campaign.weeks", "campaign.start_cash", "campaign.seed", "campaign.days", "campaign.blocks", "campaign.intro_roster",
 	"readiness.weights", "readiness.race_fatigue_penalty", "milestones",
 	"event.cutoff_minutes", "event.time_at_full_readiness", "event.time_per_missing_readiness",
 	"event.variation_low_knowledge", "event.variation_high_knowledge", "event.withdraw_below_readiness",
@@ -76,6 +76,10 @@ func load_all() -> bool:
 	_load_shop(JsonIO.read_object("res://data/shop.json", errors, 1))
 	_load_clients(JsonIO.read_object("res://data/clients.json", errors, 1))
 	_load_lines(JsonIO.read_object("res://data/lines.json", errors, 1))
+	if errors.is_empty():
+		for id in Balance.list("campaign.intro_roster"):
+			if client(str(id)).is_empty():
+				errors.append("balance.campaign.intro_roster names unknown client " + str(id))
 	return errors.is_empty()
 
 

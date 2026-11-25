@@ -5,6 +5,7 @@
 		"start_cash": 250,
 		"seed": 20261020,
 		"days": ["Mon", "Tue", "Wed", "Thu", "Fri"],
+		"intro_roster": ["jordan", "peg"],
 		"blocks": [
 			{"id": "base", "name": "Base", "first_week": 1, "last_week": 4, "push_on_amber": false},
 			{"id": "build", "name": "Build", "first_week": 5, "last_week": 8, "push_on_amber": true},

@@ -24,6 +24,11 @@ var arrived: Array = []
 var notice: String = ""
 
 
+## Smaller cards (ring, meters, routine lines, two-letter days) once three or
+## more clients share the row, so five fit across the screen.
+var compact: bool = false
+
+
 func setup(owner: RefCounted, deliveries: Array, message: String) -> void:
 	game = owner
 	arrived = deliveries
@@ -48,6 +53,8 @@ func _ready() -> void:
 	cards.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	cards.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.add_child(cards)
+	# Three or more clients share the row as compact cards.
+	compact = game.clients.size() > 2
 	for state in game.clients:
 		cards.add_child(_client_card(state))
 	column.add_child(_footer())
@@ -81,29 +88,34 @@ func _client_card(state: RefCounted) -> PanelContainer:
 	var panel: PanelContainer = parts[0]
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var column: VBoxContainer = parts[1]
-	column.add_theme_constant_override("separation", 6)
+	column.add_theme_constant_override("separation", 4 if compact else 6)
 	var goal: String = String(game.catalog.targets[state.def.target.type].describe).format({"cutoff": Readiness.format_minutes(Balance.number("event.cutoff_minutes")), "time": Readiness.format_minutes(float(state.def.target.minutes))})
-	column.add_child(Style.ui.label(goal, 15, Style.MUTED))
-	column.add_child(Widgets.section_label("Readiness & condition"))
-	var status: HBoxContainer = Style.ui.hbox(18)
+	var goal_label: Label = Style.ui.wrapped(goal, 13, Style.MUTED) if compact else Style.ui.label(goal, 15, Style.MUTED)
+	column.add_child(goal_label)
+	if not compact:
+		column.add_child(Widgets.section_label("Readiness & condition"))
+	var status: HBoxContainer = Style.ui.hbox(10 if compact else 18)
 	column.add_child(status)
 	var threshold: float = float(game.next_milestone().get("threshold", 90))
-	status.add_child(Widgets.readiness_ring(Readiness.readiness(state), threshold, 88.0))
+	status.add_child(Widgets.readiness_ring(Readiness.readiness(state), threshold, 60.0 if compact else 88.0))
+	var meter_width: float = 96.0 if compact else 150.0
 	var gauges: VBoxContainer = Style.ui.vbox(6)
 	gauges.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	status.add_child(gauges)
 	if game.week >= Balance.integer("event.projection_from_week"):
 		gauges.add_child(_projection(state))
-	gauges.add_child(Charts.meter("fatigue", state.fatigue, Style.RED if state.fatigue >= 50.0 else Style.AMBER, "Fatigue %d: carried into the next session (lower energy, less progress)." % int(round(state.fatigue)), 150.0))
-	gauges.add_child(Charts.meter("motivation", state.motivation, Style.GREEN, "Motivation %d: how much they get from training alone." % int(round(state.motivation)), 150.0))
-	gauges.add_child(Charts.meter("rapport", state.rapport, Color("9cc4e4"), "Rapport %d: widens the target zones in sessions." % int(round(state.rapport)), 150.0))
-	column.add_child(Widgets.section_label("Training routine"))
+	gauges.add_child(Charts.meter("fatigue", state.fatigue, Style.RED if state.fatigue >= 50.0 else Style.AMBER, "Fatigue %d: carried into the next session (lower energy, less progress)." % int(round(state.fatigue)), meter_width))
+	gauges.add_child(Charts.meter("motivation", state.motivation, Style.GREEN, "Motivation %d: how much they get from training alone." % int(round(state.motivation)), meter_width))
+	gauges.add_child(Charts.meter("rapport", state.rapport, Color("9cc4e4"), "Rapport %d: widens the target zones in sessions." % int(round(state.rapport)), meter_width))
+	if not compact:
+		column.add_child(Widgets.section_label("Training routine"))
 	for entry in state.routine:
 		column.add_child(_routine_row(entry))
 	var stale: bool = state.routine_block != game.block().id
 	var edit: Button = Style.ui.button("New block: review" if stale else "Edit routine", func() -> void: edit_routine.emit(state), stale, 15)
 	column.add_child(edit)
-	column.add_child(Widgets.section_label("Coached session"))
+	if not compact:
+		column.add_child(Widgets.section_label("Coached session"))
 	column.add_child(_booking(state))
 	return panel
 
@@ -111,21 +123,23 @@ func _client_card(state: RefCounted) -> PanelContainer:
 ## One routine entry as a line: name, sets, and the load as dots (or kg).
 func _routine_row(entry: Dictionary) -> HBoxContainer:
 	var def: Dictionary = game.catalog.exercise(entry.exercise)
-	var row: HBoxContainer = Style.ui.hbox(10)
-	var name: Label = Style.ui.label(def.name, 16)
+	var row: HBoxContainer = Style.ui.hbox(6 if compact else 10)
+	var name: Label = Style.ui.label(def.name, 14 if compact else 16)
 	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	name.clip_text = true
 	row.add_child(name)
-	row.add_child(Style.ui.utility("%d×" % int(entry.sets), 16, Style.MUTED))
+	name.tooltip_text = def.name
+	row.add_child(Style.ui.utility("%d×" % int(entry.sets), 14 if compact else 16, Style.MUTED))
+	var width: float = 48.0 if compact else 64.0
 	if def.load_kind == "kg":
-		var kg: Label = Style.ui.utility("%d kg" % int(entry.kg), 16)
-		kg.custom_minimum_size.x = 64
+		var kg: Label = Style.ui.utility("%d kg" % int(entry.kg), 14 if compact else 16)
+		kg.custom_minimum_size.x = width
 		row.add_child(kg)
 	else:
 		var level: int = Catalog.LOADS.find(entry.load) + 1
 		var colour: Color = [Style.GREEN, Style.AMBER, Style.RED][level - 1]
 		var pips: Control = Charts.pips(level, 3, colour, "Load: %s" % String(entry.load).capitalize())
-		pips.custom_minimum_size.x = 64
+		pips.custom_minimum_size.x = width
 		row.add_child(pips)
 	return row
 
@@ -159,26 +173,40 @@ func _booking(state: RefCounted) -> VBoxContainer:
 		return column
 	var summary: HBoxContainer = Style.ui.hbox(8)
 	var booked: bool = not state.booked_day.is_empty()
-	summary.add_child(Style.ui.label("Booked · %s" % state.booked_day if booked else "Choose a day", 15, Style.GREEN if booked else Style.PAPER))
+	summary.add_child(Style.ui.label("Booked · %s" % state.booked_day if booked else "Choose a day", 14 if compact else 15, Style.GREEN if booked else Style.PAPER))
 	summary.add_child(Style.ui.spacer())
-	summary.add_child(Style.ui.label("$%d / session" % game.session_fee(state), 14, Style.MUTED))
+	summary.add_child(Style.ui.label(("$%d" if compact else "$%d / session") % game.session_fee(state), 14, Style.MUTED))
 	column.add_child(summary)
-	var row: HBoxContainer = Style.ui.hbox(6)
+	var row: HBoxContainer = Style.ui.hbox(3 if compact else 6)
 	row.tooltip_text = "Book this week's coached session. Skipping a week costs motivation."
 	row.mouse_filter = Control.MOUSE_FILTER_PASS
 	column.add_child(row)
 	for day in Balance.list("campaign.days"):
 		var problem: String = WeekRules.booking_problem(game, state, day)
 		var chosen: bool = state.booked_day == day
-		var button: Button = Style.ui.button(day, func() -> void: book.emit(state, "" if chosen else day), chosen, 15)
-		button.custom_minimum_size = Vector2(0, 48)
+		var button: Button = Style.ui.button(day.left(2) if compact else day, func() -> void: book.emit(state, "" if chosen else day), chosen, 14 if compact else 15)
+		button.custom_minimum_size = Vector2(0, 40 if compact else 48)
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.disabled = not problem.is_empty()
 		button.tooltip_text = problem if not problem.is_empty() else ("Cancel %s's %s booking" if chosen else "Book %s on %s") % [state.def.short, day]
 		if chosen:
-			button.text = "✓ " + day
+			button.text = ("✓" + day.left(2)) if compact else "✓ " + day
+		if compact:
+			_tighten(button)
 		row.add_child(button)
 	return column
+
+
+## Trims a button's side padding so five day buttons fit a compact card.
+static func _tighten(button: Button) -> void:
+	for look in ["normal", "hover", "pressed", "disabled", "focus", "hover_pressed"]:
+		var box: StyleBox = button.get_theme_stylebox(look)
+		if box == null:
+			continue
+		var tight: StyleBox = box.duplicate()
+		tight.content_margin_left = 3.0
+		tight.content_margin_right = 3.0
+		button.add_theme_stylebox_override(look, tight)
 
 
 func _footer() -> HBoxContainer:

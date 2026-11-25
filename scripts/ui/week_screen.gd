@@ -16,6 +16,9 @@ var game: RefCounted
 var summary: Dictionary
 
 
+## Three or more clients: cards in a scrolling three-column grid.
+var compact: bool = false
+
 func setup(owner: RefCounted, week_summary: Dictionary) -> void:
 	game = owner
 	summary = week_summary
@@ -33,21 +36,45 @@ func _ready() -> void:
 	header.add_child(Style.ui.spacer())
 	header.add_child(KeyPanel.button(self, game.catalog))
 	header.add_child(Charts.weather_icon(String(summary.weather).to_lower().replace("heavy ", ""), 36.0, "The rest of the week: %s" % String(summary.weather).to_lower()))
+	# Up to two clients sit side by side; more go three to a row and scroll.
+	compact = summary.clients.size() > 2
+	var holder: VBoxContainer = column
+	if compact:
+		var scroll := ScrollContainer.new()
+		scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		column.add_child(scroll)
+		holder = Style.ui.vbox(14)
+		holder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		scroll.add_child(holder)
 	if not milestone.is_empty():
-		var tests: HBoxContainer = Style.ui.hbox(14)
-		column.add_child(tests)
+		var tests: Container = _row()
+		holder.add_child(tests)
 		for result in summary.milestone_results:
 			tests.add_child(_test_card(result))
-	var weeks: HBoxContainer = Style.ui.hbox(14)
-	column.add_child(weeks)
+	var weeks: Container = _row()
+	holder.add_child(weeks)
 	for entry in summary.clients:
 		weeks.add_child(_week_card(entry))
-	column.add_child(Style.ui.spacer())
+	if not compact:
+		column.add_child(Style.ui.spacer())
 	var label: String = "Race day" if not summary.marathon.is_empty() else "On to week %d" % (int(summary.week) + 1)
 	var go: Button = Style.ui.button(label, func() -> void: continued.emit(), true)
 	go.size_flags_horizontal = Control.SIZE_SHRINK_END
 	column.add_child(go)
 	go.grab_focus.call_deferred()
+
+
+## A row of cards: side by side for two clients, a three-column grid for more.
+func _row() -> Container:
+	if not compact:
+		return Style.ui.hbox(14)
+	var grid := GridContainer.new()
+	grid.columns = 3
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grid.add_theme_constant_override("h_separation", 12)
+	grid.add_theme_constant_override("v_separation", 12)
+	return grid
 
 
 ## A client's name beside their face, for recognising a card at a glance.
@@ -70,7 +97,7 @@ func _test_card(result: Dictionary) -> PanelContainer:
 	var body: HBoxContainer = Style.ui.hbox(18)
 	inner.add_child(body)
 	var passed: bool = bool(result.passed)
-	body.add_child(Charts.ring(result.readiness, result.threshold, 118.0, "%d%%" % int(round(result.readiness)), "Readiness %d%% against the %d%% needed" % [int(round(result.readiness)), int(result.threshold)]))
+	body.add_child(Charts.ring(result.readiness, result.threshold, 90.0 if compact else 118.0, "%d%%" % int(round(result.readiness)), "Readiness %d%% against the %d%% needed" % [int(round(result.readiness)), int(result.threshold)]))
 	var verdict: VBoxContainer = Style.ui.vbox(6)
 	verdict.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	body.add_child(verdict)
@@ -120,7 +147,7 @@ func _week_card(entry: Dictionary) -> PanelContainer:
 	var gauge: VBoxContainer = Style.ui.vbox(2)
 	gauge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	body.add_child(gauge)
-	gauge.add_child(Widgets.readiness_ring(after, 0.0, 96.0, entry.readiness_before))
+	gauge.add_child(Widgets.readiness_ring(after, 0.0, 72.0 if compact else 96.0, entry.readiness_before))
 	if gain >= 0.5:
 		var delta: Label = Style.ui.utility("%+d" % int(round(gain)), 22, Style.GREEN)
 		delta.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -136,7 +163,7 @@ func _week_card(entry: Dictionary) -> PanelContainer:
 			var now: float = float(client.attributes[key])
 			rows.append({"label": Charts.short_name(game.catalog, key), "before": now - gained, "after": now, "mark": float(client.def.requirements[key]), "fine": true, "tip": "%s +%.1f" % [game.catalog.attribute_name(key), gained]})
 	rows.append({"icon": "fatigue", "before": entry.fatigue_before, "after": entry.fatigue_after, "lower_is_better": true, "colour": Style.AMBER, "tip": "Fatigue after %d rest day%s: %d → %d" % [entry.rest_days, "" if entry.rest_days == 1 else "s", int(round(entry.fatigue_before)), int(round(entry.fatigue_after))]})
-	bars.add_child(Charts.change_rows(game.catalog, rows, 260.0))
+	bars.add_child(Charts.change_rows(game.catalog, rows, 150.0 if compact else 260.0))
 	var summary_text: String = "Readiness %d → %d%%" % [int(round(entry.readiness_before)), int(round(after))]
 	panel.tooltip_text = summary_text
 	_flags(inner, entry)

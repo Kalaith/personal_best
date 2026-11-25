@@ -126,6 +126,341 @@
 					{"exercise": "core_circuit", "sets": 2, "load": "easy"}
 				]
 			}
+		},
+		{
+			"id": "amara",
+			"name": "Amara Okafor",
+			"short": "Amara",
+			"pronoun": "she",
+			"age": 34,
+			"life": "Ward nurse on rotating shifts. Runs the hospital fun run every year.",
+			"intake": "A steady 10 km runner with good aerobic habits, but shift work wrecks her sleep and she arrives tired more often than not.",
+			"experience": "some",
+			"personality": "social",
+			"target": {"type": "time", "minutes": 270},
+			"requirements": {"endurance": 72, "pace": 52, "strength": 50, "recovery": 50, "knowledge": 52},
+			"attributes": {"endurance": 30, "pace": 22, "strength": 20, "recovery": 14, "knowledge": 18},
+			"motivation": 70,
+			"rapport": 25,
+			"fee": 40,
+			"available_days": ["Mon", "Wed"],
+			"sessions_per_week": 1,
+			"own_sessions_per_week": 2,
+			"unavailable_weeks": [{"week": 7, "reason": "on a run of night shifts"}],
+			"check_in_weights": {"fresh": 1, "poor_sleep": 4, "sore_legs": 2, "stressed": 3},
+			"look": {"skin": "5a3a2a", "hair": "141010", "hair_style": "bob", "top": "2fa38a", "shorts": "2b2b38", "build": 1.0, "height": 1.0},
+			"intro": [
+				"Hi! Amara. Half the ward is running Harbour City this year and they've roped me in.",
+				"Four and a half hours would make me very happy. I can run, I just never sleep properly.",
+				"My shifts let me do Mondays and Wednesdays. Bring the energy, I'll bring the snacks."
+			],
+			"suggested": {
+				"base": [
+					{"exercise": "long_run", "sets": 1, "load": "easy"},
+					{"exercise": "easy_run", "sets": 1, "load": "easy"},
+					{"exercise": "foam_rolling", "sets": 2, "load": "easy"},
+					{"exercise": "core_circuit", "sets": 2, "load": "easy"},
+					{"exercise": "goblet_squat", "sets": 3, "kg": 8}
+				],
+				"build": [
+					{"exercise": "long_run", "sets": 1, "load": "moderate"},
+					{"exercise": "tempo_run", "sets": 1, "load": "moderate"},
+					{"exercise": "foam_rolling", "sets": 2, "load": "easy"},
+					{"exercise": "goblet_squat", "sets": 3, "kg": 10},
+					{"exercise": "easy_run", "sets": 1, "load": "easy"}
+				],
+				"peak": [
+					{"exercise": "long_run", "sets": 1, "load": "moderate"},
+					{"exercise": "tempo_run", "sets": 1, "load": "moderate"},
+					{"exercise": "rowing", "sets": 1, "load": "moderate"},
+					{"exercise": "foam_rolling", "sets": 2, "load": "easy"},
+					{"exercise": "lunges", "sets": 3, "kg": 8}
+				],
+				"taper": [
+					{"exercise": "easy_run", "sets": 1, "load": "easy"},
+					{"exercise": "foam_rolling", "sets": 2, "load": "easy"},
+					{"exercise": "core_circuit", "sets": 2, "load": "easy"}
+				]
+			}
+		},
+		{
+			"id": "dev",
+			"name": "Dev Patel",
+			"short": "Dev",
+			"pronoun": "he",
+			"age": 42,
+			"life": "Accountant. Ran a half marathon ten years ago and kept the spreadsheet.",
+			"intake": "Knows his paces and splits by heart, but a decade at a desk left little leg strength and stiff hips. Tends to start too fast to hit a number.",
+			"experience": "some",
+			"personality": "analytical",
+			"target": {"type": "time", "minutes": 240},
+			"requirements": {"endurance": 78, "pace": 65, "strength": 55, "recovery": 55, "knowledge": 55},
+			"attributes": {"endurance": 22, "pace": 27, "strength": 12, "recovery": 20, "knowledge": 30},
+			"motivation": 60,
+			"rapport": 15,
+			"fee": 55,
+			"available_days": ["Tue", "Thu", "Fri"],
+			"sessions_per_week": 1,
+			"own_sessions_per_week": 3,
+			"unavailable_weeks": [{"week": 10, "reason": "closing the year-end accounts"}],
+			"check_in_weights": {"fresh": 2, "poor_sleep": 2, "sore_legs": 1, "stressed": 4},
+			"look": {"skin": "b07850", "hair": "2a201a", "hair_style": "short", "top": "7a4fb0", "shorts": "30303a", "build": 1.15, "height": 0.98},
+			"intro": [
+				"Dev Patel. I've modelled this: a four-hour marathon needs 5:41 per kilometre, held for 42.2 of them.",
+				"What I haven't modelled is my legs. They were fine at thirty-two.",
+				"Tuesday, Thursday or Friday suits me. I'll want to know what each session is for."
+			],
+			"suggested": {
+				"base": [
+					{"exercise": "long_run", "sets": 1, "load": "easy"},
+					{"exercise": "goblet_squat", "sets": 3, "kg": 8},
+					{"exercise": "step_ups", "sets": 3, "kg": 6},
+					{"exercise": "easy_run", "sets": 1, "load": "moderate"},
+					{"exercise": "core_circuit", "sets": 2, "load": "easy"}
+				],
+				"build": [
+					{"exercise": "long_run", "sets": 1, "load": "moderate"},
+					{"exercise": "tempo_run", "sets": 1, "load": "moderate"},
+					{"exercise": "goblet_squat", "sets": 3, "kg": 12},
+					{"exercise": "lunges", "sets": 3, "kg": 8},
+					{"exercise": "easy_run", "sets": 1, "load": "moderate"}
+				],
+				"peak": [
+					{"exercise": "long_run", "sets": 1, "load": "moderate"},
+					{"exercise": "intervals", "sets": 6, "load": "moderate"},
+					{"exercise": "barbell_squat", "sets": 3, "kg": 40},
+					{"exercise": "goblet_squat", "sets": 3, "kg": 14},
+					{"exercise": "tempo_run", "sets": 1, "load": "moderate"}
+				],
+				"taper": [
+					{"exercise": "easy_run", "sets": 1, "load": "easy"},
+					{"exercise": "tempo_run", "sets": 1, "load": "easy"},
+					{"exercise": "core_circuit", "sets": 2, "load": "easy"}
+				]
+			}
+		},
+		{
+			"id": "sione",
+			"name": "Sione Fifita",
+			"short": "Sione",
+			"pronoun": "he",
+			"age": 29,
+			"life": "Removalist. Carries pianos up stairs for a living; plays touch rugby on Sundays.",
+			"intake": "Very strong and recovers well from hard days, but has never run more than a few kilometres and gets breathless early. Shy about asking questions.",
+			"experience": "none",
+			"personality": "anxious",
+			"target": {"type": "time", "minutes": 300},
+			"requirements": {"endurance": 72, "pace": 48, "strength": 46, "recovery": 46, "knowledge": 50},
+			"attributes": {"endurance": 9, "pace": 10, "strength": 42, "recovery": 26, "knowledge": 6},
+			"motivation": 75,
+			"rapport": 15,
+			"fee": 40,
+			"available_days": ["Mon", "Thu"],
+			"sessions_per_week": 1,
+			"own_sessions_per_week": 2,
+			"unavailable_weeks": [{"week": 9, "reason": "at his cousin's wedding in Auckland"}],
+			"check_in_weights": {"fresh": 3, "poor_sleep": 1, "sore_legs": 3, "stressed": 2},
+			"look": {"skin": "7a4a30", "hair": "101010", "hair_style": "short", "top": "c0392b", "shorts": "222230", "build": 1.5, "height": 1.1},
+			"intro": [
+				"Hey. I'm Sione. My daughters signed me up as a birthday present. They made a poster.",
+				"Under five hours, they said. I can lift a fridge, but I've never run far. I don't want to let them down.",
+				"I work most days. Mondays and Thursdays I can get away."
+			],
+			"suggested": {
+				"base": [
+					{"exercise": "long_run", "sets": 1, "load": "easy"},
+					{"exercise": "easy_run", "sets": 1, "load": "easy"},
+					{"exercise": "core_circuit", "sets": 2, "load": "easy"},
+					{"exercise": "step_ups", "sets": 2, "kg": 8},
+					{"exercise": "rowing", "sets": 1, "load": "easy"}
+				],
+				"build": [
+					{"exercise": "long_run", "sets": 1, "load": "moderate"},
+					{"exercise": "easy_run", "sets": 1, "load": "moderate"},
+					{"exercise": "rowing", "sets": 1, "load": "moderate"},
+					{"exercise": "tempo_run", "sets": 1, "load": "moderate"},
+					{"exercise": "core_circuit", "sets": 2, "load": "easy"}
+				],
+				"peak": [
+					{"exercise": "long_run", "sets": 1, "load": "moderate"},
+					{"exercise": "tempo_run", "sets": 1, "load": "moderate"},
+					{"exercise": "rowing", "sets": 1, "load": "moderate"},
+					{"exercise": "easy_run", "sets": 1, "load": "moderate"}
+				],
+				"taper": [
+					{"exercise": "easy_run", "sets": 1, "load": "easy"},
+					{"exercise": "foam_rolling", "sets": 2, "load": "easy"},
+					{"exercise": "core_circuit", "sets": 2, "load": "easy"}
+				]
+			}
+		},
+		{
+			"id": "hannah",
+			"name": "Hannah Brooks",
+			"short": "Hannah",
+			"pronoun": "she",
+			"age": 51,
+			"life": "Head of a primary school. Ran the 800 m for her county at nineteen.",
+			"intake": "Still reads effort like an athlete and has real speed, but twenty years off left her calves and hips weak. Tends to push straight through warning signs.",
+			"experience": "experienced",
+			"personality": "competitive",
+			"target": {"type": "time", "minutes": 225},
+			"requirements": {"endurance": 82, "pace": 72, "strength": 58, "recovery": 58, "knowledge": 58},
+			"attributes": {"endurance": 24, "pace": 30, "strength": 14, "recovery": 15, "knowledge": 40},
+			"motivation": 85,
+			"rapport": 15,
+			"fee": 50,
+			"available_days": ["Tue", "Wed", "Fri"],
+			"sessions_per_week": 1,
+			"own_sessions_per_week": 3,
+			"unavailable_weeks": [{"week": 5, "reason": "at a headteachers' conference"}],
+			"check_in_weights": {"fresh": 3, "poor_sleep": 1, "sore_legs": 4, "stressed": 1},
+			"look": {"skin": "f2d0b8", "hair": "8a5a3a", "hair_style": "bob", "top": "e0a43a", "shorts": "2a3340", "build": 0.85, "height": 1.0},
+			"intro": [
+				"Hannah Brooks. I used to run 800s. Fast ones.",
+				"Three forty-five. I know what that means and I know what it costs.",
+				"Tuesday, Wednesday or Friday. Tell me if I'm overdoing it. I usually am."
+			],
+			"suggested": {
+				"base": [
+					{"exercise": "long_run", "sets": 1, "load": "moderate"},
+					{"exercise": "goblet_squat", "sets": 3, "kg": 8},
+					{"exercise": "step_ups", "sets": 3, "kg": 6},
+					{"exercise": "easy_run", "sets": 1, "load": "moderate"},
+					{"exercise": "core_circuit", "sets": 2, "load": "easy"}
+				],
+				"build": [
+					{"exercise": "long_run", "sets": 1, "load": "moderate"},
+					{"exercise": "tempo_run", "sets": 1, "load": "moderate"},
+					{"exercise": "lunges", "sets": 3, "kg": 8},
+					{"exercise": "foam_rolling", "sets": 2, "load": "easy"},
+					{"exercise": "intervals", "sets": 5, "load": "moderate"}
+				],
+				"peak": [
+					{"exercise": "long_run", "sets": 1, "load": "moderate"},
+					{"exercise": "intervals", "sets": 6, "load": "moderate"},
+					{"exercise": "goblet_squat", "sets": 3, "kg": 12},
+					{"exercise": "foam_rolling", "sets": 2, "load": "easy"},
+					{"exercise": "tempo_run", "sets": 1, "load": "moderate"}
+				],
+				"taper": [
+					{"exercise": "easy_run", "sets": 1, "load": "easy"},
+					{"exercise": "tempo_run", "sets": 1, "load": "easy"},
+					{"exercise": "foam_rolling", "sets": 2, "load": "easy"},
+					{"exercise": "core_circuit", "sets": 2, "load": "easy"}
+				]
+			}
+		},
+		{
+			"id": "mei",
+			"name": "Mei Lin",
+			"short": "Mei",
+			"pronoun": "she",
+			"age": 26,
+			"life": "Software tester. Bouldering three evenings a week; has never run for fun.",
+			"intake": "Strong grip and core from climbing, light on her feet, but no running base at all. Wants the reason behind every exercise before she commits to it.",
+			"experience": "none",
+			"personality": "analytical",
+			"target": {"type": "finish", "minutes": 360},
+			"requirements": {"endurance": 55, "pace": 25, "strength": 40, "recovery": 40, "knowledge": 40},
+			"attributes": {"endurance": 5, "pace": 5, "strength": 24, "recovery": 12, "knowledge": 4},
+			"motivation": 50,
+			"rapport": 15,
+			"fee": 45,
+			"available_days": ["Mon", "Wed", "Thu"],
+			"sessions_per_week": 1,
+			"own_sessions_per_week": 2,
+			"unavailable_weeks": [{"week": 4, "reason": "working late on a product launch"}],
+			"check_in_weights": {"fresh": 3, "poor_sleep": 2, "sore_legs": 1, "stressed": 3},
+			"look": {"skin": "e8c4a0", "hair": "1a1414", "hair_style": "bob", "top": "4f8fd0", "shorts": "303038", "build": 0.85, "height": 0.92},
+			"intro": [
+				"Hi, Mei. My climbing gym is doing a charity marathon. I said yes before I thought about it.",
+				"I just want to finish before the cut-off. I read that most first-timers start too fast. Is that true?",
+				"Mondays, Wednesdays or Thursdays work. I'll have questions."
+			],
+			"suggested": {
+				"base": [
+					{"exercise": "easy_run", "sets": 1, "load": "easy"},
+					{"exercise": "long_run", "sets": 1, "load": "easy"},
+					{"exercise": "core_circuit", "sets": 2, "load": "easy"},
+					{"exercise": "step_ups", "sets": 2, "kg": 6},
+					{"exercise": "skipping", "sets": 2, "load": "easy"}
+				],
+				"build": [
+					{"exercise": "long_run", "sets": 1, "load": "moderate"},
+					{"exercise": "easy_run", "sets": 1, "load": "moderate"},
+					{"exercise": "tempo_run", "sets": 1, "load": "moderate"},
+					{"exercise": "lunges", "sets": 3, "kg": 8},
+					{"exercise": "foam_rolling", "sets": 2, "load": "easy"}
+				],
+				"peak": [
+					{"exercise": "long_run", "sets": 1, "load": "moderate"},
+					{"exercise": "tempo_run", "sets": 1, "load": "moderate"},
+					{"exercise": "easy_run", "sets": 1, "load": "moderate"},
+					{"exercise": "lunges", "sets": 3, "kg": 10}
+				],
+				"taper": [
+					{"exercise": "easy_run", "sets": 1, "load": "easy"},
+					{"exercise": "foam_rolling", "sets": 2, "load": "easy"},
+					{"exercise": "core_circuit", "sets": 2, "load": "easy"}
+				]
+			}
+		},
+		{
+			"id": "frank",
+			"name": "Frank Duffy",
+			"short": "Frank",
+			"pronoun": "he",
+			"age": 67,
+			"life": "Retired bus driver. Walks the harbour front every day and knows everyone on it.",
+			"intake": "Walks for hours without complaint, so his endurance is a real base, but he has never run and bounces back slowly from anything hard.",
+			"experience": "none",
+			"personality": "social",
+			"target": {"type": "finish", "minutes": 360},
+			"requirements": {"endurance": 55, "pace": 25, "strength": 40, "recovery": 40, "knowledge": 40},
+			"attributes": {"endurance": 22, "pace": 6, "strength": 16, "recovery": 10, "knowledge": 14},
+			"motivation": 70,
+			"rapport": 30,
+			"fee": 35,
+			"available_days": ["Mon", "Tue", "Fri"],
+			"sessions_per_week": 1,
+			"own_sessions_per_week": 2,
+			"unavailable_weeks": [{"week": 8, "reason": "at his grandson's graduation"}],
+			"check_in_weights": {"fresh": 2, "poor_sleep": 3, "sore_legs": 3, "stressed": 1},
+			"look": {"skin": "d8a888", "hair": "e8e4e0", "hair_style": "short", "top": "5b8a5a", "shorts": "2a2a33", "build": 1.2, "height": 0.97},
+			"intro": [
+				"Frank Duffy! You might know me, I drove the 42 for thirty years. Funny, that number.",
+				"The lads at the bowls club bet me I couldn't finish a marathon. I'd like to take their money.",
+				"Mondays, Tuesdays or Fridays. I'm always up for a chat while we go."
+			],
+			"suggested": {
+				"base": [
+					{"exercise": "easy_run", "sets": 1, "load": "easy"},
+					{"exercise": "long_run", "sets": 1, "load": "easy"},
+					{"exercise": "step_ups", "sets": 2, "kg": 4},
+					{"exercise": "core_circuit", "sets": 2, "load": "easy"},
+					{"exercise": "foam_rolling", "sets": 2, "load": "easy"}
+				],
+				"build": [
+					{"exercise": "long_run", "sets": 1, "load": "moderate"},
+					{"exercise": "easy_run", "sets": 1, "load": "moderate"},
+					{"exercise": "foam_rolling", "sets": 2, "load": "easy"},
+					{"exercise": "step_ups", "sets": 3, "kg": 6},
+					{"exercise": "rowing", "sets": 1, "load": "easy"}
+				],
+				"peak": [
+					{"exercise": "long_run", "sets": 1, "load": "moderate"},
+					{"exercise": "easy_run", "sets": 1, "load": "moderate"},
+					{"exercise": "goblet_squat", "sets": 3, "kg": 6},
+					{"exercise": "foam_rolling", "sets": 2, "load": "easy"},
+					{"exercise": "tempo_run", "sets": 1, "load": "easy"}
+				],
+				"taper": [
+					{"exercise": "easy_run", "sets": 1, "load": "easy"},
+					{"exercise": "foam_rolling", "sets": 2, "load": "easy"},
+					{"exercise": "core_circuit", "sets": 2, "load": "easy"}
+				]
+			}
 		}
 	]
 }
