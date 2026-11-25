@@ -9,6 +9,7 @@ const Readiness = preload("res://scripts/core/readiness.gd")
 const RoutineRules = preload("res://scripts/core/routine_rules.gd")
 const WeekRules = preload("res://scripts/core/week_rules.gd")
 const Charts = preload("res://scripts/ui/charts.gd")
+const KeyPanel = preload("res://scripts/ui/key_panel.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
 
 signal edit_routine(state: RefCounted)
@@ -56,6 +57,7 @@ func _header() -> HBoxContainer:
 	var row: HBoxContainer = Style.ui.hbox(22)
 	row.add_child(Style.ui.heading("Weekly planner", 30))
 	row.add_child(Style.ui.label("Week %d / %d" % [game.week, Balance.integer("campaign.weeks")], 16, Style.MUTED))
+	row.add_child(KeyPanel.button(self, game.catalog))
 	row.add_child(Style.ui.spacer())
 	var weather: Dictionary = game.weather_kind()
 	var forecast: String = "Forecast: %s" % weather.name

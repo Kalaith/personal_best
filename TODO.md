@@ -14,8 +14,7 @@ fixed on 25 November; `tools/save_check.gd` covers them.
 
 ## 2. Required improvements
 
-- [ ] **A visual key for the icons and END, PAC, STR, REC, PK**, shown in
-  context and reachable by focus, not only by tooltip.
+Section 2 is done (25 November).
 
 ## 3. Verification an agent can do
 

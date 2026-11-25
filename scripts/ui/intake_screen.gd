@@ -8,6 +8,7 @@ const Widgets = preload("res://scripts/ui/widgets.gd")
 const GymView = preload("res://scripts/ui/gym_view.gd")
 const Readiness = preload("res://scripts/core/readiness.gd")
 const Charts = preload("res://scripts/ui/charts.gd")
+const KeyPanel = preload("res://scripts/ui/key_panel.gd")
 
 signal accepted
 
@@ -33,7 +34,11 @@ func _ready() -> void:
 	var column: VBoxContainer = Style.screen(self, 10, 24)
 	var event: String = Balance.value("event.name")
 	var first: String = "Your first client" if order == 0 else "Another client"
-	column.add_child(Style.ui.heading("%s walks in" % first, 30))
+	var header: HBoxContainer = Style.ui.hbox(16)
+	header.add_child(Style.ui.heading("%s walks in" % first, 30))
+	header.add_child(Style.ui.spacer())
+	header.add_child(KeyPanel.button(self, game.catalog))
+	column.add_child(header)
 	_subtitle = Style.ui.label("The %s is twelve weeks away. The shed is small, but it's yours." % event, 16, Style.MUTED)
 	column.add_child(_subtitle)
 	_view = GymView.new()

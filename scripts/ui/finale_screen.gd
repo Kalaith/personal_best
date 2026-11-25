@@ -8,6 +8,7 @@ const Style = preload("res://scripts/ui/style.gd")
 const Widgets = preload("res://scripts/ui/widgets.gd")
 const GymView = preload("res://scripts/ui/gym_view.gd")
 const Charts = preload("res://scripts/ui/charts.gd")
+const KeyPanel = preload("res://scripts/ui/key_panel.gd")
 const Portrait = preload("res://scripts/ui/portrait.gd")
 
 signal new_requested
@@ -28,6 +29,7 @@ func _ready() -> void:
 	var header: HBoxContainer = Style.ui.hbox(22)
 	column.add_child(header)
 	header.add_child(Style.ui.heading("Season complete: %d/%d goals" % [achieved, results.size()], 34))
+	header.add_child(KeyPanel.button(self, game.catalog))
 	header.add_child(Style.ui.spacer())
 	var cash: HBoxContainer = Style.ui.hbox(6)
 	cash.add_child(Charts.icon_control("coin", 28.0, Style.AMBER))

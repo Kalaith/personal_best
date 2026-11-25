@@ -9,6 +9,7 @@ const Style = preload("res://scripts/ui/style.gd")
 const Widgets = preload("res://scripts/ui/widgets.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
 const Charts = preload("res://scripts/ui/charts.gd")
+const KeyPanel = preload("res://scripts/ui/key_panel.gd")
 
 signal continued
 
@@ -27,6 +28,7 @@ func _ready() -> void:
 	var header: HBoxContainer = Style.ui.hbox(18)
 	column.add_child(header)
 	header.add_child(Style.ui.heading(client.def.short, 30))
+	header.add_child(KeyPanel.button(self, game.catalog))
 	header.add_child(Style.ui.spacer())
 	var share: int = int(round(report.performance * 100.0))
 	header.add_child(Charts.ring(report.performance * 100.0, 0.0, 76.0, "%d%%" % share, "Session performance: the average of every exercise's coaching score. It scales the gains from every exercise in the session, so strong coaching anywhere lifts %s's progress everywhere." % client.def.short, -1.0, Style.ui.palette.level_color(report.performance)))

@@ -62,6 +62,11 @@ func tour() -> void:
 	main.screens.current._confirm()
 	await frames(10)
 	await shot("06_planner")
+	var key: Control = load("res://scripts/ui/key_panel.gd").open(main.screens.current, main.game.catalog)
+	await frames(5)
+	await shot("06a_visual_key")
+	key.queue_free()
+	await frames(2)
 	for state in main.game.clients:
 		WeekRules.book(main.game, state, state.def.available_days[0])
 	main.show_planner()

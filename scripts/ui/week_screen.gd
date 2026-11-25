@@ -7,6 +7,7 @@ const Style = preload("res://scripts/ui/style.gd")
 const Widgets = preload("res://scripts/ui/widgets.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
 const Charts = preload("res://scripts/ui/charts.gd")
+const KeyPanel = preload("res://scripts/ui/key_panel.gd")
 const Portrait = preload("res://scripts/ui/portrait.gd")
 
 signal continued
@@ -30,6 +31,7 @@ func _ready() -> void:
 	else:
 		header.add_child(Style.ui.heading("End of week %d" % summary.week, 32))
 	header.add_child(Style.ui.spacer())
+	header.add_child(KeyPanel.button(self, game.catalog))
 	header.add_child(Charts.weather_icon(String(summary.weather).to_lower().replace("heavy ", ""), 36.0, "The rest of the week: %s" % String(summary.weather).to_lower()))
 	if not milestone.is_empty():
 		var tests: HBoxContainer = Style.ui.hbox(14)
