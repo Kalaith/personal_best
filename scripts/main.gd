@@ -30,6 +30,7 @@ const RaceScreen = preload("res://scripts/ui/race_screen.gd")
 const FinaleScreen = preload("res://scripts/ui/finale_screen.gd")
 const SaveFailedScreen = preload("res://scripts/ui/save_failed_screen.gd")
 const CoachSounds = preload("res://scripts/ui/coach_sounds.gd")
+const PracticeScreen = preload("res://scripts/ui/practice_screen.gd")
 const SignalsClient = preload("res://addons/hatchery/telemetry/signals_client.gd")
 const SignalsConfig = preload("res://addons/hatchery/telemetry/signals_config.gd")
 const RunReport = preload("res://scripts/ui/run_report.gd")
@@ -339,7 +340,22 @@ func _start_week() -> void:
 func _begin_sessions() -> void:
 	_week_sessions = WeekRules.sessions(game)
 	_week_index = 0
+	if not _week_sessions.is_empty() and not settings.tip_seen("intro"):
+		_show_practice(_week_sessions[0])
+		return
 	_next_session()
+
+
+## The introduction on the sliding bar, once per player, before the first
+## coached session; finished or skipped, it is not shown again.
+func _show_practice(stand_in: RefCounted) -> void:
+	var practice := PracticeScreen.new()
+	practice.setup(game, stand_in)
+	practice.sounds = sounds
+	practice.finished.connect(func() -> void:
+		settings.mark_tip("intro")
+		_next_session())
+	fade_through(func() -> void: _show(practice), 0.2)
 
 
 func _next_session() -> void:
@@ -352,6 +368,7 @@ func _next_session() -> void:
 	var screen := SessionScreen.new()
 	screen.setup(game, sim)
 	screen.sounds = sounds
+	screen.tips = settings
 	screen.finished.connect(func() -> void: _session_finished(sim))
 	fade_through(func() -> void: _show(screen), 0.2)
 

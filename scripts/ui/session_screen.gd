@@ -28,6 +28,13 @@ const POSES: Dictionary = {
 const MINIGAME_NAMES: Dictionary = {
 	"pace": "Pace coaching", "technique": "Technique observation", "encouragement": "Encouragement", "effort": "Effort management",
 }
+## One line for the short card, when an exercise has no cue of its own.
+const MINIGAME_SHORT: Dictionary = {
+	"pace": "Stop the marker in the green zone.",
+	"technique": "Stop on the form fault when it flashes up, then pick the cue that fixes it.",
+	"encouragement": "Read the cue line, then pick how to encourage them.",
+	"effort": "Each repeat: Stop, Ease off or Continue.",
+}
 const MINIGAME_HOWTO: Dictionary = {
 	"pace": "The bar is an effort scale from Easy to Hard. Stop the marker in the green zone: the effort they should hold right now.",
 	"technique": "Watch the rep. When the form fault flashes up on the bar, stop the marker inside it, then choose the cue that fixes it.",
@@ -39,6 +46,9 @@ var game: RefCounted
 var sim: RefCounted
 ## The coaching sounds, set by main; null in tools that build the screen alone.
 var sounds: Node
+## The player's settings, which remember the cards and tips already seen;
+## null shows every card in full.
+var tips: GameSettings
 ## "intro", "running", "result" or "done".
 var state: String = "intro"
 var _view: GymView
@@ -165,20 +175,57 @@ func _build_card() -> void:
 	panel.add_child(_card_text)
 
 
-func _show_card(title: String, lines: Array) -> void:
+## A card in full, or (`short` not empty) just its title and that one line
+## with a button to read the full instructions again.
+func _show_card(title: String, lines: Array, short: String = "") -> void:
 	for child in _card_text.get_children():
+		_card_text.remove_child(child)
 		child.queue_free()
 	_card_text.add_child(Style.ui.heading(title, 26))
-	for line in lines:
+	for line in ([short] if not short.is_empty() else lines):
 		var text: Label = Style.ui.wrapped(line, 16, Style.PAPER)
 		text.custom_minimum_size.x = 636
 		_card_text.add_child(text)
+	var buttons: HBoxContainer = Style.ui.hbox(10)
+	buttons.alignment = BoxContainer.ALIGNMENT_END
+	_card_text.add_child(buttons)
+	if not short.is_empty():
+		buttons.add_child(Style.ui.button("How to coach this", func() -> void: _show_card(title, lines)))
 	var begin: Button = Style.ui.button("Begin  (%s)" % GameSettings.coach_key(), _begin, true)
-	begin.size_flags_horizontal = Control.SIZE_SHRINK_END
-	_card_text.add_child(begin)
+	buttons.add_child(begin)
 	_card.show()
 	begin.grab_focus.call_deferred()
 	state = "intro"
+
+
+## The full card the first time (`tip` is then remembered), a short one after
+## the introduction has been played.
+func _show_exercise_card(tip: String, title: String, lines: Array, short: String) -> void:
+	if tips != null and tips.tip_seen("intro") and tips.tip_seen(tip):
+		_show_card(title, lines, short)
+		return
+	_show_card(title, lines)
+	if tips != null:
+		tips.mark_tip(tip)
+
+
+## The amber rule, explained at the first amber call the player meets.
+func _amber_card(beat: Dictionary) -> bool:
+	if tips == null or tips.tip_seen("amber") or beat.get("signal") != "amber" or not (beat.kind == "peak" or beat.kind == "effort"):
+		return false
+	tips.mark_tip("amber")
+	var block: Dictionary = game.block()
+	var call: String
+	if beat.kind == "peak":
+		call = "push" if block.push_on_amber else "hold back"
+	else:
+		call = "continue" if block.push_on_amber else "ease off"
+	_show_card("Amber: it depends on the block", [
+		"%s is working hard but still has something left. Amber is the one signal without a fixed answer." % sim.client.def.short,
+		"In the %s block, %s at amber. Green is always push, red is always hold back." % [block.name, call],
+		"The rule for this block stays up in the top right of every session.",
+	])
+	return true
 
 
 ## Shows the card for a new exercise, or starts the next beat of this one.
@@ -193,10 +240,14 @@ func _show_current() -> void:
 		_shown_index = sim.index
 		_set_activity()
 		if beat.kind == "check_in":
-			_show_card("Check-in", ["%s arrives for their session." % sim.client.def.short, "Read how they walk in, then ask the question that fits. The right question tells you how they really are, so you can adapt the session."])
+			var arrives: String = "%s arrives for their session." % sim.client.def.short
+			_show_exercise_card("card_check_in", "Check-in", [arrives, "Read how they walk in, then ask the question that fits. The right question tells you how they really are, so you can adapt the session."], arrives + " Read how they walk in.")
 		else:
 			var rec: Dictionary = sim.record()
-			_show_card("%d/%d  %s  ·  %s" % [beat.exercise, beat.exercises, rec.def.name, MINIGAME_NAMES[rec.def.minigame]], [rec.def.why, MINIGAME_HOWTO[rec.def.minigame], "Peak moments: push (orange, right) or hold back (blue, left). Green: push. Red: hold back. Amber: it depends on the block."])
+			var title: String = "%d/%d  %s  ·  %s" % [beat.exercise, beat.exercises, rec.def.name, MINIGAME_NAMES[rec.def.minigame]]
+			_show_exercise_card("card_" + String(rec.def.id), title, [rec.def.why, MINIGAME_HOWTO[rec.def.minigame], "Peak moments: push (orange, right) or hold back (blue, left). Green: push. Red: hold back. Amber: it depends on the block."], String(rec.def.get("cue", MINIGAME_SHORT[rec.def.minigame])))
+		return
+	if _amber_card(beat):
 		return
 	_run_beat(beat)
 
@@ -206,6 +257,8 @@ func _begin() -> void:
 		return
 	_card.hide()
 	var beat: Dictionary = sim.prompt()
+	if _amber_card(beat):
+		return
 	if beat.kind == "check_in":
 		_view.walk(DOOR_X, CHECK_IN_X, BodyLanguage.walk_seconds(_stance))
 	_run_beat(beat)

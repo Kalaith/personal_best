@@ -76,6 +76,7 @@ func tour() -> void:
 	await shot("07b_shop_rollback")
 	main._start_week()
 	await seconds(1.6)
+	await _play_practice()
 	await shot("08_session_checkin_card")
 	var screen: Control = main.screens.current
 	screen._begin()
@@ -125,6 +126,29 @@ func tour() -> void:
 	# Let the audio server release the theme so the run ends without leaks.
 	main.stop_audio()
 	await seconds(0.15)
+
+
+## The first-session practice: one miss on the target, then each step right.
+func _play_practice() -> void:
+	var practice: Control = main.screens.current
+	if practice.get("practice") == null:
+		return
+	await shot("07c_practice_target")
+	practice._on_stopped(0.05, true)
+	await frames(5)
+	await shot("07d_practice_retry")
+	for i in range(3):
+		practice._wait = 0.0
+		await frames(3)
+		var step: Dictionary = practice.practice.step()
+		for zone in step.zones:
+			if zone.id == step.right:
+				practice._on_stopped((float(zone.perfect_from) + float(zone.perfect_to)) * 0.5, true)
+		await frames(5)
+		if i == 2:
+			await shot("07e_practice_red")
+	practice._wait = 0.0
+	await seconds(1.6)
 
 
 ## Runs `action` with every save refused, as a full disk would.

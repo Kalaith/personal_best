@@ -14,16 +14,8 @@ fixed on 25 November; `tools/save_check.gd` covers them.
 
 ## 2. Required improvements
 
-- [ ] **First-session introduction** on the real sliding bar: stop in a
-  target, read a signal, hold back on red; skippable; the amber rule at
-  its first moment.
 - [ ] **A visual key for the icons and END, PAC, STR, REC, PK**, shown in
   context and reachable by focus, not only by tooltip.
-- [ ] **Repeat exercise cards less** after the introduction, with a button
-  to see the instructions again.
-
-## 3. Verification an agent can do
-
 - [ ] **Pad and rebound keys through a whole season** by scripted input in
   the capture tour, including the chart explanations.
 - [ ] **Browser pass.** `.\publish.ps1 -BuildOnly`, serve the web build

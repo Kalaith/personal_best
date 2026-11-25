@@ -11,7 +11,10 @@ const SignalsClient = preload("res://addons/hatchery/telemetry/signals_client.gd
 ## The interface size slider runs from 85 % to 125 %; 0.375 is 100 %.
 const SCALE_MIN: float = 0.85
 const SCALE_MAX: float = 1.25
-const DEFAULTS: Dictionary = {"music": 0.6, "effects": 0.7, "fullscreen": false, "ui_scale": 0.375, SignalsClient.SETTING_KEY: true}
+## Coaching tips already shown (the introduction, the amber rule, each
+## exercise card), comma-separated; not on the settings page.
+const TIPS_KEY: String = "tips_seen"
+const DEFAULTS: Dictionary = {TIPS_KEY: "", "music": 0.6, "effects": 0.7, "fullscreen": false, "ui_scale": 0.375, SignalsClient.SETTING_KEY: true}
 const SECTIONS: Array = [
 	{"title": "Sound", "sliders": ["music", "effects"]},
 	{"title": "Display", "sliders": ["ui_scale"], "toggles": ["fullscreen", SignalsClient.SETTING_KEY]},
@@ -44,3 +47,24 @@ static func coach_key() -> String:
 ## The settings page in the shed's colours.
 func make_page(ui: UiKit = null) -> SettingsPanel:
 	return super(ui if ui != null else Style.ui)
+
+
+## Whether the tip `id` has been shown before.
+func tip_seen(id: String) -> bool:
+	return String(store.values.get(TIPS_KEY, "")).split(",", false).has(id)
+
+
+## Remembers that `id` was shown, for every later season.
+func mark_tip(id: String) -> void:
+	if tip_seen(id):
+		return
+	var seen: PackedStringArray = String(store.values.get(TIPS_KEY, "")).split(",", false)
+	seen.append(id)
+	store.set_value(TIPS_KEY, ",".join(seen))
+	store.save_settings()
+
+
+## Forgets every tip, so the introduction and full cards show again.
+func reset_tips() -> void:
+	store.set_value(TIPS_KEY, "")
+	store.save_settings()
