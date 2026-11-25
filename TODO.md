@@ -16,6 +16,9 @@ fixed on 25 November; `tools/save_check.gd` covers them.
 
 - [ ] **A visual key for the icons and END, PAC, STR, REC, PK**, shown in
   context and reachable by focus, not only by tooltip.
+
+## 3. Verification an agent can do
+
 - [ ] **Pad and rebound keys through a whole season** by scripted input in
   the capture tour, including the chart explanations.
 - [ ] **Browser pass.** `.\publish.ps1 -BuildOnly`, serve the web build
