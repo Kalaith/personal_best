@@ -1,6 +1,7 @@
 extends "res://addons/hatchery/ui/ui_kit.gd"
 ## The toolkit's UiKit with every small size lifted so the shed still reads
-## when the 1280×800 canvas is shrunk onto a phone. Screens keep asking for
+## when the layout is shrunk onto a small screen (ScreenFit keeps it at
+## least 1280×800, so a phone shows it smaller). Screens keep asking for
 ## the sizes they always did; anything under heading size comes out larger,
 ## and the small-to-large order between sizes is kept.
 

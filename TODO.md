@@ -48,22 +48,15 @@ toolkit's `res://addons/hatchery/settings/screen_fit.gd` (it also handles
 high-DPI screens and takes the smallest layout as an argument) rather than
 copying spiritwright's file.
 
-- [ ] `project.godot`: viewport 1280x800 -> 1920x1080 (or 1920x1200 to keep
-  the 16:10 Deck shape), add `window/stretch/aspect="expand"` (now `keep`,
-  so a 16:9 screen gets side bars). Mount screen fit, with its smallest
-  layout at 1280x800 if the Deck stays the floor.
-- [ ] `ui/shed_kit.gd` already handles the canvas shrunk onto a phone; make
-  sure it reads the layout size, not the 1280x800 constant, so it and screen
-  fit don't both shrink.
-- [ ] `ui/game_settings.gd` panel is fixed at 720x560; check it at 1920.
-- [ ] Capture every screen (title, settings, the main play screen and each
-  panel/overlay) at 1920x1080, 1600x900, 1280x720 and 1280x800, and look at
-  them: nothing pinned to the old 1280 edge, no panel left skinny in the
-  middle of a wide layout, no text overlapping. Then play the web build in
-  Chrome at a full-screen 1080p window and a small one.
-- [ ] Toggle full screen and drag-resize the window mid-screen: anything
-  sized once at build time (e.g. `get_viewport_rect()` read in `_ready`)
-  must follow `resized`, or it keeps the old width.
+Done 25 November: a 1920x1080 viewport with `expand`, the toolkit's
+`ScreenFit` mounted in `main.gd` with a 1280x800 floor, `shed_kit.gd`
+reads no fixed size, the settings panel reads fine at 1920, and every screen
+was captured and looked at in 1920x1080, 1600x900, 1280x720 and 1280x800
+(`docs/verification/size_*`). Resizing mid-screen follows (no layout reads
+its size once).
+
+- [ ] Play the web build in Chrome at a full-screen 1080p window and a small
+  one.
 
 ## Rules that still hold
 

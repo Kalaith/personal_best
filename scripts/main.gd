@@ -9,6 +9,7 @@ const Balance = preload("res://addons/hatchery/core/balance.gd")
 const ScreenSwitcher = preload("res://addons/hatchery/ui/screen_switcher.gd")
 const SettingsHost = preload("res://addons/hatchery/ui/settings_host.gd")
 const Display = preload("res://addons/hatchery/settings/display.gd")
+const ScreenFit = preload("res://addons/hatchery/settings/screen_fit.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
 const GameState = preload("res://scripts/core/game_state.gd")
 const SaveGame = preload("res://scripts/core/save_game.gd")
@@ -66,6 +67,9 @@ var sounds: CoachSounds
 
 func _ready() -> void:
 	get_tree().auto_accept_quit = false
+	# A bigger screen shows more room, not bigger text: one layout unit per
+	# screen point between 1280x800 (the Deck) and 1920x1080, scaled beyond.
+	ScreenFit.watch(get_tree().root, ScreenFit.FULL, Vector2(1280, 800))
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	theme = Style.make_theme()
 	settings = GameSettings.new(get_tree())

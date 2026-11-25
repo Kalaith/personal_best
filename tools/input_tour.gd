@@ -38,6 +38,8 @@ var problems: Array[String] = []
 var presses: Dictionary = {"pad_a": 0, "dpad": 0, "coach_key": 0, "coach_pad": 0}
 var explained: Dictionary = {}
 var _coach_with_key: bool = true
+## The control a screen focused when it appeared: its way on.
+var _entry_focus: Control = null
 
 
 func tour() -> void:
@@ -58,6 +60,7 @@ func tour() -> void:
 			last = current
 			stuck = 0
 			await frames(4)
+			_entry_focus = root.gui_get_focus_owner()
 		stuck += 1
 		if stuck > STUCK_FRAMES:
 			_problem("stuck on %s" % _name(current))
@@ -120,17 +123,13 @@ func _act(current: Node) -> void:
 	elif current is WrapupScreen or current is WeekScreen or current is RaceScreen:
 		if current is WrapupScreen and not explained.has("wrapup"):
 			await _explain_on(current, "wrapup")
-		# Each of these screens focuses its way on; pad A takes it.
-		var focused: Control = root.gui_get_focus_owner()
-		if not focused is Button:
-			_problem("%s: no button focused" % _name(current))
-		print("INPUT press focused '%s' on %s" % [focused.text if focused is Button else "?", _name(current)])
-		presses.pad_a += 1
-		await _tap_pad(JOY_BUTTON_A)
-		for i in range(120):
-			await process_frame
-			if main.screens.current != current:
-				break
+		# Each of these screens focuses its way on when it appears; go back
+		# to that button with the d-pad (an explanation may have moved focus)
+		# and press it.
+		if not _entry_focus is Button or not is_instance_valid(_entry_focus):
+			_problem("%s: no button focused when it appeared" % _name(current))
+			return
+		await _focus_and_press(current, _entry_focus)
 
 
 func _plan_week(planner: Control) -> void:

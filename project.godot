@@ -10,11 +10,12 @@ config/description="A personal trainer in a backyard shed coaches two very diffe
 config/icon="res://assets/icon.svg"
 
 [display]
-window/size/viewport_width=1280
-window/size/viewport_height=800
+window/size/viewport_width=1920
+window/size/viewport_height=1080
 window/size/window_width_override=1280
 window/size/window_height_override=800
 window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
 
 [rendering]
 renderer/rendering_method="gl_compatibility"

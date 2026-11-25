@@ -13,7 +13,7 @@ Personal Best is a 2D coaching game: the player is a personal trainer working ou
 
 ## Project engineering
 
-- **Compatibility** renderer, 1280×800 base resolution with `canvas_items` stretch. All UI is built in code from `scripts/ui/style.gd` (the toolkit `UiKit` and one warm palette); figures and the gym are drawn with `_draw`.
+- **Compatibility** renderer, a 1920×1080 viewport with `canvas_items` stretch and `expand` aspect; `ScreenFit` (toolkit, mounted in `main.gd`) lays out one unit per screen point between 1280×800 and 1920×1080, so bigger screens show more room, not bigger text. Layouts follow `resized`, never a size read once. All UI is built in code from `scripts/ui/style.gd` (the toolkit `UiKit` and one warm palette); figures and the gym are drawn with `_draw`.
 - The shared WebHatchery Godot toolkit (`../godot_toolkit`) is linked in as `res://addons/hatchery/` by `..\godot_toolkit\tools\Link-Toolkit.ps1 -ProjectDir .` (a junction, ignored by Git). Personal Best uses its balance facade, JSON and data-rule helpers, `Det` for seeded picks, `JsonSave`, the screen switcher, and the UI kit. Change toolkit code in `../godot_toolkit` under its own AGENTS.md.
 - Rules live in `scripts/core/` (no scene tree, all randomness from seeded generators forked per week and client). Screens live in `scripts/ui/`; they read state and call core functions, never change state any other way.
 - Balance numbers live in `data/balance.json`; clients, exercises and the shop live in `data/clients.json`, `data/exercises.json` and `data/shop.json` with stable ids. `scripts/core/catalog.gd` validates all of them at startup.
