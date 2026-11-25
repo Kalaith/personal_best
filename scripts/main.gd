@@ -10,6 +10,7 @@ const ScreenSwitcher = preload("res://addons/hatchery/ui/screen_switcher.gd")
 const SettingsHost = preload("res://addons/hatchery/ui/settings_host.gd")
 const Display = preload("res://addons/hatchery/settings/display.gd")
 const ScreenFit = preload("res://addons/hatchery/settings/screen_fit.gd")
+const Focus = preload("res://addons/hatchery/ui/focus.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
 const GameState = preload("res://scripts/core/game_state.gd")
 const SaveGame = preload("res://scripts/core/save_game.gd")
@@ -67,6 +68,9 @@ var sounds: CoachSounds
 
 func _ready() -> void:
 	get_tree().auto_accept_quit = false
+	# Screens pick their own first focus (Continue, Start...); the switcher
+	# would otherwise move it to the first control, the header's Key button.
+	screens.auto_focus = false
 	# A bigger screen shows more room, not bigger text: one layout unit per
 	# screen point between 1280x800 (the Deck) and 1920x1080, scaled beyond.
 	ScreenFit.watch(get_tree().root, ScreenFit.FULL, Vector2(1280, 800))
@@ -138,9 +142,20 @@ func _show(next: Control, back: Callable = Callable()) -> void:
 	close_settings()
 	screens.show(next, back)
 	ExplainFocus.watch(next)
+	_focus_if_unfocused.call_deferred(next)
 	if next.has_signal("settings_requested"):
 		next.connect("settings_requested", open_settings)
 	move_child(_fade, -1)
+
+
+## Runs after the screen's own deferred grab_focus: only a screen that chose
+## nothing gets its first control focused, so a pad always has a start.
+func _focus_if_unfocused(screen: Control) -> void:
+	if not is_instance_valid(screen) or not screen.is_inside_tree():
+		return
+	var owner: Control = get_viewport().gui_get_focus_owner()
+	if owner == null or not screen.is_ancestor_of(owner):
+		Focus.focus_first(screen)
 
 
 func open_settings() -> void:

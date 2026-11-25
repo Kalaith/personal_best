@@ -55,8 +55,9 @@ was captured and looked at in 1920x1080, 1600x900, 1280x720 and 1280x800
 (`docs/verification/size_*`). Resizing mid-screen follows (no layout reads
 its size once).
 
-- [ ] Play the web build in Chrome at a full-screen 1080p window and a small
-  one.
+The web build was played in Chrome on 25 November in a maximised 1920-wide
+window and a 900x600 frame: both lay out, the small one shrinks to the
+1280x800 floor.
 
 ## Rules that still hold
 

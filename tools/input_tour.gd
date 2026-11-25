@@ -62,7 +62,8 @@ func tour() -> void:
 			await frames(4)
 			_entry_focus = root.gui_get_focus_owner()
 		stuck += 1
-		if stuck > STUCK_FRAMES:
+		# A session screen takes many presses; nothing else needs sixty.
+		if stuck > STUCK_FRAMES or (stuck > 60 and not current is SessionScreen and not current is PracticeScreen):
 			_problem("stuck on %s" % _name(current))
 			break
 		if current is FinaleScreen:
