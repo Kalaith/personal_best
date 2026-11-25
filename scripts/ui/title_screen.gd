@@ -10,11 +10,14 @@ const Confirm = preload("res://addons/hatchery/ui/confirm.gd")
 const CreditsPage = preload("res://addons/hatchery/ui/credits_page.gd")
 
 signal continue_requested
+signal results_requested
 signal new_requested
 signal quit_requested
 signal settings_requested
 
 var has_save: bool = false
+## A finished season is on disk; its results can be looked at again.
+var has_results: bool = false
 var notice: String = ""
 var _scroll: ScrollContainer
 var _confirm: Confirm
@@ -52,6 +55,8 @@ func _ready() -> void:
 	column.add_child(buttons)
 	if has_save:
 		buttons.add_child(Style.ui.button("Continue season", func() -> void: continue_requested.emit(), true))
+	if has_results:
+		buttons.add_child(Style.ui.button("Last season's results", func() -> void: results_requested.emit()))
 	_new_button = Style.ui.button("New season", _ask_new, not has_save)
 	buttons.add_child(_new_button)
 	buttons.add_child(Style.ui.button("Settings", func() -> void: settings_requested.emit()))

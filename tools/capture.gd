@@ -70,6 +70,10 @@ func tour() -> void:
 	main.show_shop()
 	await frames(5)
 	await shot("07_shop")
+	# A purchase whose save fails is undone and the shop says so at once.
+	await _with_failing_saves(func() -> void: main._buy(_first_buyable()))
+	await frames(5)
+	await shot("07b_shop_rollback")
 	main._start_week()
 	await seconds(1.6)
 	await shot("08_session_checkin_card")
@@ -93,6 +97,14 @@ func tour() -> void:
 	main.screens.current.continued.emit()
 	await seconds(1.2)
 	await shot("13b_race_week_planner")
+	main.show_shop()
+	await frames(5)
+	await shot("13c_shop_last_week")
+	await _with_failing_saves(func() -> void: main._start_week())
+	await frames(5)
+	await shot("13d_save_failed")
+	main.show_planner()
+	await frames(5)
 	await _auto_weeks(12)
 	await shot("14_race_week_summary")
 	main.screens.current.continued.emit()
@@ -104,6 +116,29 @@ func tour() -> void:
 	main.screens.current.continued.emit()
 	await seconds(1.6)
 	await shot("17_finale")
+	# Saving is off in the tour, so the title is shown as it is with a finished season on disk.
+	var title: Control = main.TitleScreen.new()
+	title.has_results = true
+	main._show(title)
+	await frames(10)
+	await shot("18_title_finished_season")
+
+
+## Runs `action` with every save refused, as a full disk would.
+func _with_failing_saves(action: Callable) -> void:
+	main.save.store.enabled = true
+	main.save.store.writes_blocked = true
+	action.call()
+	main.save.store.writes_blocked = false
+	main.save.store.enabled = false
+	await frames(2)
+
+
+func _first_buyable() -> String:
+	for id in main.game.catalog.shop_order:
+		if main.ShopRules.problem(main.game, id).is_empty():
+			return id
+	return ""
 
 
 ## Exercise real editor controls, including a rebuild with keyboard focus.

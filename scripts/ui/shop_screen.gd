@@ -9,10 +9,13 @@ signal buy(id: String)
 signal closed
 
 var game: RefCounted
+## Shown under the header, e.g. a purchase undone because it could not be saved.
+var notice: String = ""
 
 
-func setup(owner: RefCounted) -> void:
+func setup(owner: RefCounted, message: String = "") -> void:
 	game = owner
+	notice = message
 
 
 func _ready() -> void:
@@ -24,13 +27,18 @@ func _ready() -> void:
 	header.add_child(Widgets.resource_value("Budget", "$%d" % game.cash, Style.GREEN))
 	header.add_child(Widgets.resource_value("Reputation", str(game.reputation())))
 	var overview: HBoxContainer = Style.ui.hbox(20)
-	overview.add_child(Style.ui.label("Delivery · start of next week", 15, Style.MUTED))
+	if ShopRules.arrives_in_season(game):
+		overview.add_child(Style.ui.label("Delivery · start of next week", 15, Style.MUTED))
+	else:
+		overview.add_child(Style.ui.label("No more deliveries before race day", 15, Style.AMBER))
 	overview.add_child(Style.ui.spacer())
 	var inventory: HBoxContainer = Widgets.resource_value("Kit slots", "%d / %d" % [game.slots_used(), game.slots_total()])
 	inventory.tooltip_text = "In the shed: " + ", ".join(game.owned.map(func(id: String) -> String: return game.catalog.equipment_name(id)))
 	inventory.mouse_filter = Control.MOUSE_FILTER_PASS
 	overview.add_child(inventory)
 	column.add_child(overview)
+	if not notice.is_empty():
+		column.add_child(Style.ui.wrapped(notice, 15, Style.AMBER))
 	column.add_child(Widgets.section_label("Equipment & upgrades"))
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL

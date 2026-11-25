@@ -3,37 +3,14 @@
 Updated 16 November 2026. Only outstanding work an agent can do alone belongs
 here: bug fixes, required improvements and next steps. Player observation
 sessions, listening and publishing are left out on purpose. Remove a task
-when it is done. The evidence behind sections 1 to 4 is in
+when it is done. The evidence behind sections 2 to 4 is in
 [NEXT_STEPS](NEXT_STEPS.md); the wider plan is in
 [FULL_GAME_PLAN](FULL_GAME_PLAN.md).
 
 Review basis (16 November): `parse_all`, the headless editor import and
-`season_sim` all run clean. The three bugs in section 1 were confirmed still
-present by reading the current source. Nothing was looked at or played.
-
-## 1. Bugs (fix before anything else)
-
-- [ ] **Week-12 orders take the money and never arrive.**
-  `ShopRules.problem` (`scripts/core/shop_rules.gd`) has no deadline check
-  and deliveries only happen in `WeekRules.begin_week`. Refuse an order
-  that cannot arrive in the season and say why beside Buy.
-- [ ] **A finished season cannot be reopened.** `main.gd` sets
-  `title.has_save` false when the phase is `done`, and `_continue` only
-  routes to intake or the planner. Add a results route from the title that
-  rebuilds the race results and finale from saved state without resolving
-  the event or paying bonuses again.
-- [ ] **A failed save is ignored.** `_start_week` and `_after_week` call
-  `_save_now()` and carry on whatever it returns. Hold the player at the
-  boundary with a visible retry, keep the season in memory, and show a
-  failed purchase's rollback in the shop at once.
-- [ ] **Saved routines are barely validated.** `save_game.gd`
-  `_check_client` accepts `{exercise: easy_run, sets: 999}` with no load.
-  Validate shape and bounds with the catalog's own constraints, plus
-  client id uniqueness, phase and intake coherence and booking values.
-- [ ] **Add a headless save check** in `tools/` on isolated files: a season
-  round-trips to the same next week, malformed data is refused, a corrupt
-  primary recovers from the backup, and an injected write failure loses
-  nothing and spends nothing.
+`season_sim` all run clean. The section 1 bugs (week-12 orders, reopening a
+finished season, failed saves, save validation, the headless save check) were
+fixed on 25 November; `tools/save_check.gd` covers them.
 
 ## 2. Required improvements
 

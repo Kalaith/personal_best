@@ -28,6 +28,7 @@ const WrapupScreen = preload("res://scripts/ui/wrapup_screen.gd")
 const WeekScreen = preload("res://scripts/ui/week_screen.gd")
 const RaceScreen = preload("res://scripts/ui/race_screen.gd")
 const FinaleScreen = preload("res://scripts/ui/finale_screen.gd")
+const SaveFailedScreen = preload("res://scripts/ui/save_failed_screen.gd")
 const SignalsClient = preload("res://addons/hatchery/telemetry/signals_client.gd")
 const SignalsConfig = preload("res://addons/hatchery/telemetry/signals_config.gd")
 const RunReport = preload("res://scripts/ui/run_report.gd")
@@ -149,8 +150,10 @@ func show_title() -> void:
 	var title := TitleScreen.new()
 	var saved: Dictionary = save.load_data()
 	title.has_save = not saved.is_empty() and saved.get("phase") != "done"
+	title.has_results = not saved.is_empty() and saved.get("phase") == "done"
 	title.notice = save.last_error()
 	title.continue_requested.connect(_continue)
+	title.results_requested.connect(_show_results)
 	title.new_requested.connect(_new_season)
 	title.quit_requested.connect(func() -> void: get_tree().quit())
 	_show(title)
@@ -160,9 +163,9 @@ func _new_season() -> void:
 	_report_abandoned()
 	# The only place a seed is chosen; the rules never read the clock.
 	game.new_game(hash([Balance.integer("campaign.seed"), Time.get_ticks_usec(), Time.get_unix_time_from_system()]))
-	_save_now()
-	analytics.run_started(RunReport.started(game))
-	show_intake()
+	_save_or_hold(func() -> void:
+		analytics.run_started(RunReport.started(game))
+		show_intake())
 
 
 ## A saved season still under way is abandoned when a new one replaces it.
@@ -181,6 +184,9 @@ func _continue() -> void:
 		_new_season()
 		return
 	game.restore(saved)
+	if game.phase == "done":
+		_show_results()
+		return
 	analytics.run_started({})
 	if game.phase == "intake":
 		show_intake()
@@ -195,6 +201,33 @@ func _save_now() -> bool:
 	return false
 
 
+## Saves at a boundary and only then runs `next`. A failed save holds the
+## player on a retry screen with the season kept in memory.
+func _save_or_hold(next: Callable) -> void:
+	if _save_now():
+		next.call()
+		return
+	_notice = ""
+	var held := SaveFailedScreen.new()
+	held.setup(save.last_error())
+	held.retry_requested.connect(func() -> void: _save_or_hold(next))
+	_show(held)
+
+
+## A finished season reopened from the title: the race results and finale
+## rebuilt from the saved results, without running the race or paying again.
+func _show_results() -> void:
+	var saved: Dictionary = save.load_data()
+	if saved.is_empty() or saved.get("phase") != "done":
+		show_title()
+		return
+	game.restore(saved)
+	var results: Array = []
+	for state in game.clients:
+		results.append(state.event_result)
+	_show_race(results, 0)
+
+
 # --- Intake ----------------------------------------------------------------
 
 
@@ -202,8 +235,7 @@ func show_intake() -> void:
 	if game.intake_done >= game.clients.size():
 		game.phase = "planner"
 		_arrived = WeekRules.begin_week(game)
-		_save_now()
-		show_planner()
+		_save_or_hold(show_planner)
 		return
 	var state: RefCounted = game.clients[game.intake_done]
 	var intake := IntakeScreen.new()
@@ -227,11 +259,9 @@ func _routine_confirmed(state: RefCounted, routine: Array, first: bool) -> void:
 	state.routine_block = game.block().id
 	if first:
 		game.intake_done += 1
-		_save_now()
-		show_intake()
+		_save_or_hold(show_intake)
 	else:
-		_save_now()
-		show_planner()
+		_save_or_hold(show_planner)
 
 
 func show_planner() -> void:
@@ -249,9 +279,9 @@ func show_planner() -> void:
 	_show(planner, show_title)
 
 
-func show_shop() -> void:
+func show_shop(message: String = "") -> void:
 	var shop := ShopScreen.new()
-	shop.setup(game)
+	shop.setup(game, message)
 	shop.buy.connect(_buy)
 	shop.closed.connect(show_planner)
 	_show(shop, show_planner)
@@ -261,10 +291,12 @@ func _buy(id: String) -> void:
 	if not ShopRules.buy(game, id):
 		return
 	if not _save_now():
-		# A purchase that cannot be saved is not made.
+		# A purchase that cannot be saved is not made, and the shop says so.
 		ShopRules.refund(game, id)
-	else:
-		analytics.milestone_once("first_shop_purchase")
+		_notice = ""
+		show_shop("%s was not bought: the season could not be saved (%s). Your money is back." % [catalog.equipment_name(id), save.last_error()])
+		return
+	analytics.milestone_once("first_shop_purchase")
 	show_shop()
 
 
@@ -272,7 +304,10 @@ func _buy(id: String) -> void:
 
 
 func _start_week() -> void:
-	_save_now()
+	_save_or_hold(_begin_sessions)
+
+
+func _begin_sessions() -> void:
 	_week_sessions = WeekRules.sessions(game)
 	_week_index = 0
 	_next_session()
@@ -311,15 +346,14 @@ func _end_week() -> void:
 
 func _after_week(summary: Dictionary) -> void:
 	if not summary.marathon.is_empty():
-		_save_now()
-		analytics.milestone_once("marathon_reached")
-		analytics.run_ended(RunReport.ended(game, summary.marathon, "completed", analytics.run_seconds()))
-		analytics.game_completed()
-		_show_race(summary.marathon, 0)
+		_save_or_hold(func() -> void:
+			analytics.milestone_once("marathon_reached")
+			analytics.run_ended(RunReport.ended(game, summary.marathon, "completed", analytics.run_seconds()))
+			analytics.game_completed()
+			_show_race(summary.marathon, 0))
 		return
 	_arrived = WeekRules.begin_week(game)
-	_save_now()
-	show_planner()
+	_save_or_hold(show_planner)
 
 
 # --- Race day ---------------------------------------------------------------
