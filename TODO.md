@@ -24,15 +24,6 @@ fixed on 25 November; `tools/save_check.gd` covers them.
 - [ ] **Coaching sounds** (stopped bar, right and wrong call, safe red
   stop, milestone, purchase and delivery) with an effects volume beside
   Music. Everything stays readable muted.
-- [ ] **Shutdown leak in the capture tour**: nine ObjectDB instances and
-  four resources still in use at exit. Find the owner (the settings store
-  held its file in The Last Hearth) and check an ordinary scene teardown.
-- [ ] **Version and wording.** `project.godot` has no `config/version`,
-  and the finale says "This prototype ends here." Add the version; reword
-  the finale when the roster work lands.
-- [ ] **Quit, credits, icon.** Check the title offers Quit on desktop; add
-  a credits page with Godot's licence text; the Windows preset has
-  `application/modify_resources=false` and no icon.
 
 ## 3. Verification an agent can do
 
@@ -53,6 +44,8 @@ fixed on 25 November; `tools/save_check.gd` covers them.
 - [ ] **Six more clients** to make the designed eight, using the current
   attributes, exercises and assessment model, each with a distinct coaching
   need. Age, gender and size never decide ability.
+- [ ] **Reword the finale** ("This prototype ends here.") once the roster
+  lands.
 - [ ] **Extend `season_sim`** to varied roster combinations and report
   goals per client and policy, as it does for Jordan and Peg.
 

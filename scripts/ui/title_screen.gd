@@ -9,6 +9,14 @@ const GameSettings = preload("res://scripts/ui/game_settings.gd")
 const Confirm = preload("res://addons/hatchery/ui/confirm.gd")
 const CreditsPage = preload("res://addons/hatchery/ui/credits_page.gd")
 
+## The game's own lines on the credits page, above Godot's licences.
+const CREDIT_LINES: Array[String] = [
+	"A WebHatchery game, designed, written and built by Kalaith.",
+	"The workout theme is original music composed in code for this game.",
+	"The title painting is original artwork made for this game.",
+	"Built on the WebHatchery Godot toolkit, the studio's own code. No third-party art, audio, fonts or libraries are bundled beyond the Godot Engine and the parts listed below.",
+]
+
 signal continue_requested
 signal results_requested
 signal new_requested
@@ -60,7 +68,7 @@ func _ready() -> void:
 	_new_button = Style.ui.button("New season", _ask_new, not has_save)
 	buttons.add_child(_new_button)
 	buttons.add_child(Style.ui.button("Settings", func() -> void: settings_requested.emit()))
-	buttons.add_child(Style.ui.button("Credits", func() -> void: CreditsPage.open(self, Style.ui)))
+	buttons.add_child(Style.ui.button("Credits", func() -> void: CreditsPage.open(self, Style.ui, CREDIT_LINES)))
 	var quit: Button = Style.ui.button("Quit", func() -> void: quit_requested.emit())
 	quit.disabled = not Display.can_quit()
 	buttons.add_child(quit)

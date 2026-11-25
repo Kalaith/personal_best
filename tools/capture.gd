@@ -122,6 +122,9 @@ func tour() -> void:
 	main._show(title)
 	await frames(10)
 	await shot("18_title_finished_season")
+	# Let the audio server release the theme so the run ends without leaks.
+	main.stop_music()
+	await seconds(0.15)
 
 
 ## Runs `action` with every save refused, as a full disk would.

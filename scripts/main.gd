@@ -58,6 +58,7 @@ var _music: AudioStreamPlayer
 
 
 func _ready() -> void:
+	get_tree().auto_accept_quit = false
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	theme = Style.make_theme()
 	settings = GameSettings.new(get_tree())
@@ -92,6 +93,26 @@ func _start_music() -> void:
 	add_child(_music)
 	if not Display.is_headless():
 		_music.play()
+
+
+## Quits once the theme has stopped: the audio server lets go of a stopped
+## playback on its next mix, so quitting while it plays leaves the stream
+## alive at exit. The window's close button comes here too.
+func quit_game() -> void:
+	stop_music()
+	await get_tree().create_timer(0.15).timeout
+	get_tree().quit()
+
+
+func stop_music() -> void:
+	if _music != null:
+		_music.stop()
+		_music.stream = null
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		quit_game()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -155,7 +176,7 @@ func show_title() -> void:
 	title.continue_requested.connect(_continue)
 	title.results_requested.connect(_show_results)
 	title.new_requested.connect(_new_season)
-	title.quit_requested.connect(func() -> void: get_tree().quit())
+	title.quit_requested.connect(quit_game)
 	_show(title)
 
 
