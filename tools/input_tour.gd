@@ -60,6 +60,9 @@ func tour() -> void:
 			last = current
 			stuck = 0
 			await frames(4)
+			# A screen that arrives through a fade ignores input until it ends.
+			while root.gui_disable_input:
+				await process_frame
 			_entry_focus = root.gui_get_focus_owner()
 		stuck += 1
 		# A session screen takes many presses; nothing else needs sixty.

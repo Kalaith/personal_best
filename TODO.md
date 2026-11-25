@@ -1,6 +1,6 @@
 # Personal Best: agent TODO
 
-Updated 16 November 2026. Only outstanding work an agent can do alone belongs
+Updated 25 November 2026. Only outstanding work an agent can do alone belongs
 here: bug fixes, required improvements and next steps. Player observation
 sessions, listening and publishing are left out on purpose. Remove a task
 when it is done. The evidence behind sections 2 to 4 is in
@@ -18,10 +18,9 @@ Section 2 is done (25 November).
 
 ## 3. Verification an agent can do
 
-- [ ] **Pad and rebound keys through a whole season** by scripted input in
-  the capture tour, including the chart explanations. `tools/input_tour.gd`
-  exists; it has not yet finished a whole season cleanly.
-
+Done 25 November: `tools/input_tour.gd` played a whole season by pad and
+rebound keys (1,223 coaching presses, 130 d-pad moves) and reached chart
+explanations on the planner, wrap-up and finale.
 Browser pass done 25 November (startup, save and reload in Chrome; the
 console shows no audio warnings, but audio was not listened to). The exercise
 copy is sourced in `docs/EXERCISE_SOURCES.md`.
