@@ -199,31 +199,10 @@ func _wait_for_marker(bar: Control, zone: Dictionary, needs_reveal: bool = false
 func _coach_press() -> void:
 	if _coach_with_key:
 		presses.coach_key += 1
-		await _tap_key(COACH_KEY)
+		await press_key(COACH_KEY)
 	else:
 		presses.coach_pad += 1
-		await _tap_pad(COACH_PAD)
-
-
-func _tap_pad(button: JoyButton) -> void:
-	for pressed in [true, false]:
-		var event := InputEventJoypadButton.new()
-		event.device = 0
-		event.button_index = button
-		event.pressed = pressed
-		event.pressure = 1.0 if pressed else 0.0
-		Input.parse_input_event(event)
-		await process_frame
-
-
-func _tap_key(code: Key) -> void:
-	for pressed in [true, false]:
-		var event := InputEventKey.new()
-		event.physical_keycode = code
-		event.keycode = code
-		event.pressed = pressed
-		Input.parse_input_event(event)
-		await process_frame
+		await press_pad(COACH_PAD)
 
 
 ## Pad A on whatever has focus.
@@ -234,7 +213,7 @@ func _press_focused(screen: Node) -> void:
 		if first != null:
 			first.grab_focus()
 	presses.pad_a += 1
-	await _tap_pad(JOY_BUTTON_A)
+	await press_pad(JOY_BUTTON_A)
 
 
 func _press_button(screen: Node, text: String) -> void:
@@ -281,7 +260,7 @@ func _focus_and_press(screen: Node, target: Button) -> void:
 		target.grab_focus()
 	print("INPUT press '%s' on %s" % [target.text, _name(screen)])
 	presses.pad_a += 1
-	await _tap_pad(JOY_BUTTON_A)
+	await press_pad(JOY_BUTTON_A)
 	# Give the press time to act (a fade, a rebuilt screen) before the next one.
 	for i in range(120):
 		await process_frame
@@ -320,7 +299,7 @@ func _focus(_screen: Node, target: Control) -> bool:
 		step = came[step][0]
 	for side in path:
 		presses.dpad += 1
-		await _tap_pad(SIDES[side])
+		await press_pad(SIDES[side])
 	return root.gui_get_focus_owner() == target
 
 
