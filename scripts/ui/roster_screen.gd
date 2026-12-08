@@ -2,13 +2,16 @@ extends Control
 ## Choosing the season's clients before week 1: every candidate as a card
 ## (face, goal, personality, experience, days, fee) with a toggle, the
 ## introductory pair one press away, and the shed's capacity shown as pips.
-## The rules (unique, at least one, capacity) live in RosterRules; this screen
-## only sends toggles and the final choice.
+## Clients still waiting for a race result (Unlocks) show darkened with a
+## lock and the result that brings them in. The rules (unique, at least one,
+## capacity, signed up) live in RosterRules; this screen only sends toggles
+## and the final choice.
 const Style = preload("res://scripts/ui/style.gd")
 const Charts = preload("res://scripts/ui/charts.gd")
 const Portrait = preload("res://scripts/ui/portrait.gd")
 const KeyPanel = preload("res://scripts/ui/key_panel.gd")
 const RosterRules = preload("res://scripts/core/roster_rules.gd")
+const Unlocks = preload("res://scripts/core/unlocks.gd")
 const Readiness = preload("res://scripts/core/readiness.gd")
 const Balance = preload("res://addons/hatchery/core/balance.gd")
 
@@ -28,7 +31,9 @@ var _focus_id: String = ""
 
 func setup(owner: RefCounted, preset: Array = []) -> void:
 	game = owner
-	selected = preset.duplicate() if not preset.is_empty() else RosterRules.intro(owner)
+	selected = preset.filter(func(id: String) -> bool: return Unlocks.is_open(owner, id))
+	if selected.is_empty():
+		selected = RosterRules.intro(owner)
 
 
 func _ready() -> void:
@@ -70,7 +75,7 @@ func _rebuild() -> void:
 		child.queue_free()
 	var focus_target: Button = null
 	for entry in game.catalog.clients:
-		var parts: Array = _card(entry)
+		var parts: Array = _card(entry) if Unlocks.is_open(game, entry.id) else _locked_card(entry)
 		_grid.add_child(parts[0])
 		if entry.id == _focus_id:
 			focus_target = parts[1]
@@ -129,6 +134,45 @@ func _card(entry: Dictionary) -> Array:
 	toggle.tooltip_text = "%s: %s" % [entry.short, String(entry.intake)]
 	inner.add_child(toggle)
 	return [panel, toggle]
+
+
+## A client who hasn't signed up yet: a dark face, their goal, and the race
+## result that brings them to the shed; why is in the tooltip, in their words.
+func _locked_card(entry: Dictionary) -> Array:
+	var panel: PanelContainer = Style.ui.panel(0.45, 12)
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var inner: VBoxContainer = Style.ui.vbox(6)
+	panel.add_child(inner)
+	var top: HBoxContainer = Style.ui.hbox(10)
+	inner.add_child(top)
+	var face := Portrait.new()
+	face.look = entry.look
+	face.modulate = Color(0.16, 0.14, 0.15)
+	face.ready.connect(func() -> void: face.custom_minimum_size = Vector2(64, 64))
+	top.add_child(face)
+	var name_box: VBoxContainer = Style.ui.vbox(0)
+	name_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	name_box.add_child(Style.ui.heading(String(entry.short), 22, Style.MUTED))
+	name_box.add_child(Style.ui.wrapped(_goal(entry), 14, Style.MUTED))
+	top.add_child(name_box)
+	var personality: Dictionary = game.catalog.personalities[entry.personality]
+	var chips: HBoxContainer = Style.ui.hbox(6)
+	inner.add_child(chips)
+	chips.add_child(Charts.chip(personality.name, Style.MUTED, String(personality.about)))
+	inner.add_child(Style.ui.spacer())
+	var need: Dictionary = Unlocks.achievement(Unlocks.needs(game, entry.id))
+	var gate: HBoxContainer = Style.ui.hbox(8)
+	inner.add_child(gate)
+	gate.add_child(Charts.icon_control("lock", 22.0, Style.AMBER))
+	var condition: Label = Style.ui.wrapped(String(need.describe), 14, Style.AMBER)
+	condition.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	gate.add_child(condition)
+	var waiting: Button = Style.ui.button("Not signed up yet", Callable(), false, 15)
+	waiting.disabled = true
+	waiting.focus_mode = Control.FOCUS_NONE
+	inner.add_child(waiting)
+	panel.tooltip_text = "%s: \"%s\"" % [entry.short, String(entry.unlock.line)]
+	return [panel, waiting]
 
 
 func _goal(entry: Dictionary) -> String:

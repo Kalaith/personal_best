@@ -3,7 +3,8 @@ extends Control
 ## and scrolling for larger rosters), so the player can see how differently
 ## they needed coaching toward the same race. Each journey is
 ## a readiness line across the twelve weeks (a dot per mini goal) and the shape
-## their attributes finished in against what the goal needed.
+## their attributes finished in against what the goal needed. Anyone the
+## race results brought to the shed's door waits underneath, face first.
 const Balance = preload("res://addons/hatchery/core/balance.gd")
 const Style = preload("res://scripts/ui/style.gd")
 const Widgets = preload("res://scripts/ui/widgets.gd")
@@ -11,19 +12,23 @@ const GymView = preload("res://scripts/ui/gym_view.gd")
 const Charts = preload("res://scripts/ui/charts.gd")
 const KeyPanel = preload("res://scripts/ui/key_panel.gd")
 const Portrait = preload("res://scripts/ui/portrait.gd")
+const Unlocks = preload("res://scripts/core/unlocks.gd")
 
 signal new_requested
 signal title_requested
 
 var game: RefCounted
 var results: Array = []
+## Catalog entries of the clients this race signed up (Unlocks).
+var joined: Array = []
 ## Three or more clients: cards in a scrolling three-column grid.
 var compact: bool = false
 
 
-func setup(owner: RefCounted, race_results: Array) -> void:
+func setup(owner: RefCounted, race_results: Array, new_clients: Array = []) -> void:
 	game = owner
 	results = race_results
+	joined = new_clients
 
 
 func _ready() -> void:
@@ -71,6 +76,8 @@ func _ready() -> void:
 		column.add_child(cards)
 	for result in results:
 		cards.add_child(_journey(result))
+	if not joined.is_empty():
+		column.add_child(_arrivals())
 	column.add_child(Style.ui.wrapped("Same race, same twelve weeks, different people. Pick a new roster and do it again.", 16))
 	var buttons: HBoxContainer = Style.ui.hbox(12)
 	buttons.alignment = BoxContainer.ALIGNMENT_END
@@ -120,6 +127,32 @@ func _journey(result: Dictionary) -> PanelContainer:
 		values[attribute] = client.attributes[attribute]
 	body.add_child(Charts.radar(game.catalog, values, client.def.requirements, 140.0 if compact else 230.0, "Where they finished (shape) against what the goal needed (white line)."))
 	return panel
+
+
+## The clients these results won over, each with the result that did it;
+## what they said is in the tooltip.
+func _arrivals() -> HFlowContainer:
+	var row := HFlowContainer.new()
+	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_theme_constant_override("h_separation", 18)
+	row.add_theme_constant_override("v_separation", 6)
+	var title: HBoxContainer = Style.ui.hbox(8)
+	title.add_child(Charts.icon_control("star", 26.0, Style.AMBER, "New clients can now be added to a roster."))
+	title.add_child(Style.ui.heading("Signed up for next season", 22))
+	row.add_child(title)
+	for entry in joined:
+		var badge: HBoxContainer = Style.ui.hbox(8)
+		badge.tooltip_text = "%s: \"%s\"" % [entry.short, String(entry.unlock.line)]
+		badge.mouse_filter = Control.MOUSE_FILTER_PASS
+		var face := Portrait.new()
+		face.look = entry.look
+		face.ready.connect(func() -> void: face.custom_minimum_size = Vector2(46, 46))
+		badge.add_child(face)
+		badge.add_child(Style.ui.heading(String(entry.short), 20))
+		var need: Dictionary = Unlocks.achievement(Unlocks.needs(game, entry.id))
+		badge.add_child(Charts.chip(String(need.name), Style.GREEN, String(need.describe)))
+		row.add_child(badge)
+	return row
 
 
 ## Readiness at intake and at the end of every week; a mini goal's week

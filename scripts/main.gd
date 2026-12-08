@@ -36,6 +36,8 @@ const PracticeScreen = preload("res://scripts/ui/practice_screen.gd")
 const ExplainFocus = preload("res://scripts/ui/explain_focus.gd")
 const RosterScreen = preload("res://scripts/ui/roster_screen.gd")
 const RosterRules = preload("res://scripts/core/roster_rules.gd")
+const Unlocks = preload("res://scripts/core/unlocks.gd")
+const CareerSave = preload("res://scripts/core/career_save.gd")
 const SignalsClient = preload("res://addons/hatchery/telemetry/signals_client.gd")
 const SignalsConfig = preload("res://addons/hatchery/telemetry/signals_config.gd")
 const RunReport = preload("res://scripts/ui/run_report.gd")
@@ -44,6 +46,8 @@ const THEME: AudioStreamOggVorbis = preload("res://assets/audio/shed_theme.ogg")
 var catalog := Catalog.new()
 var game: GameState
 var save: SaveGame
+## Race results the shed can point to, across every season.
+var career: CareerSave
 var settings: GameSettings
 ## Anonymous play stats for Hatchery Signals, for the whole launch.
 var analytics: SignalsClient
@@ -57,6 +61,8 @@ var screens: ScreenSwitcher = ScreenSwitcher.new(self) as ScreenSwitcher
 ## This week's booked clients, in day order, and which one is next.
 var _week_sessions: Array = []
 var _week_index: int = 0
+## Clients this season's marathon brought to the door, for the finale.
+var _joined: Array = []
 ## Deliveries that arrived when the current week began.
 var _arrived: Array = []
 var _notice: String = ""
@@ -90,6 +96,9 @@ func _ready() -> void:
 		return
 	game = GameState.new(catalog)
 	save = SaveGame.new(catalog)
+	career = CareerSave.new()
+	game.achievements = career.load_achievements()
+	_record_finished_season()
 	_fade = ColorRect.new()
 	_fade.color = Color(0, 0, 0, 0)
 	_fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -203,6 +212,25 @@ func _start_analytics() -> void:
 			analytics.set_enabled(bool(settings.store.values.get(SignalsClient.SETTING_KEY, true))))
 
 
+## A finished season on disk counts toward the record even if the record's
+## own save failed (or came after it), so nothing earned is lost for good.
+func _record_finished_season() -> void:
+	var saved: Dictionary = save.load_data()
+	if saved.is_empty() or saved.get("phase") != "done":
+		return
+	var finished := GameState.new(catalog)
+	finished.restore(saved)
+	var results: Array = finished.clients.map(func(state: RefCounted) -> Dictionary: return state.event_result)
+	if not Unlocks.record(game, results).is_empty():
+		_save_career()
+
+
+## The record is rebuilt from a finished season, so a failed write only warns.
+func _save_career() -> void:
+	if not career.save(game.achievements):
+		push_warning("Could not save the coaching record: " + career.last_error())
+
+
 func show_title() -> void:
 	var title := TitleScreen.new()
 	var saved: Dictionary = save.load_data()
@@ -299,6 +327,7 @@ func _show_results() -> void:
 		show_title()
 		return
 	game.restore(saved)
+	_joined = []
 	var results: Array = []
 	for state in game.clients:
 		results.append(state.event_result)
@@ -444,6 +473,12 @@ func _end_week() -> void:
 
 func _after_week(summary: Dictionary) -> void:
 	if not summary.marathon.is_empty():
+		var earned: Array = Unlocks.record(game, summary.marathon)
+		_joined = Unlocks.joined_by(game, earned)
+		if not earned.is_empty():
+			_save_career()
+			for id in earned:
+				analytics.milestone_once("achievement_%s" % id)
 		_save_or_hold(func() -> void:
 			analytics.milestone_once("marathon_reached")
 			analytics.run_ended(RunReport.ended(game, summary.marathon, "completed", analytics.run_seconds()))
@@ -467,7 +502,7 @@ func _open_week() -> void:
 func _show_race(results: Array, index: int) -> void:
 	if index >= results.size():
 		var finale := FinaleScreen.new()
-		finale.setup(game, results)
+		finale.setup(game, results, _joined)
 		finale.new_requested.connect(_new_season)
 		finale.title_requested.connect(show_title)
 		fade_through(func() -> void: _show(finale))

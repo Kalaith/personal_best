@@ -17,7 +17,7 @@ const BLOCKS: Array[String] = ["base", "build", "peak", "taper"]
 ## Balance paths read by the rules; checked at startup.
 const BALANCE_PATHS: Array[String] = [
 	"campaign.weeks", "campaign.start_cash", "campaign.seed", "campaign.days", "campaign.blocks", "campaign.intro_roster",
-	"readiness.weights", "readiness.race_fatigue_penalty", "milestones",
+	"readiness.weights", "readiness.race_fatigue_penalty", "milestones", "achievements",
 	"event.cutoff_minutes", "event.time_at_full_readiness", "event.time_per_missing_readiness",
 	"event.variation_low_knowledge", "event.variation_high_knowledge", "event.withdraw_below_readiness",
 	"event.field_size", "event.field_mean_minutes", "event.field_spread_minutes", "event.moments",
@@ -80,6 +80,9 @@ func load_all() -> bool:
 		for id in Balance.list("campaign.intro_roster"):
 			if client(str(id)).is_empty():
 				errors.append("balance.campaign.intro_roster names unknown client " + str(id))
+			elif client(str(id)).has("unlock"):
+				errors.append("balance.campaign.intro_roster client %s must not wait for an unlock" % str(id))
+		_check_achievements()
 	return errors.is_empty()
 
 
@@ -284,6 +287,28 @@ func _load_clients(data: Dictionary) -> void:
 					for item in entry.suggested[block]:
 						_check_routine_entry(check, item)
 		clients.append(entry)
+
+
+## Achievements are unique and ordered easiest first; every client's unlock
+## names one and says why they signed up.
+func _check_achievements() -> void:
+	var rules := DataRules.new(errors, "balance.achievements")
+	var entries: Array = Balance.list("achievements")
+	rules.unique_ids(entries)
+	var ids: Array = []
+	for entry in entries:
+		var check := DataRules.new(errors, "balance.achievements[%s]" % str(entry.get("id", "?")))
+		check.text(entry, "name")
+		check.text(entry, "describe")
+		check.optional(entry, "under_minutes", "integer_between", [1, Balance.integer("event.cutoff_minutes")])
+		ids.append(entry.get("id"))
+	for entry in clients:
+		if not entry.has("unlock"):
+			continue
+		var check := DataRules.new(errors, "clients[%s].unlock" % entry.id)
+		if check.object(entry, "unlock"):
+			check.one_of(entry.unlock, "achievement", ids)
+			check.text(entry.unlock, "line")
 
 
 func _check_routine_entry(check: DataRules, item: Dictionary) -> void:

@@ -111,7 +111,7 @@ func _check_milestones() -> void:
 	for path in SOURCES:
 		for result in call.search_all(FileAccess.get_file_as_string(path)):
 			found += 1
-			var name: String = result.get_string(1).replace("%d", "3")
+			var name: String = result.get_string(1).replace("%d", "3").replace("%s", "finish")
 			_check(snake.search(name) != null, "%s: milestone '%s' is not snake_case" % [path, name])
 	_check(found >= 4, "found only %d milestones in %s" % [found, ", ".join(SOURCES)])
 

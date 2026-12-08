@@ -9,7 +9,9 @@ extends SceneTree
 ## - malformed saves are refused, both when saving and when loading;
 ## - a damaged primary file recovers from its backup;
 ## - an injected write failure loses nothing and spends nothing;
-## - an order placed in the last week is refused, so no money goes missing.
+## - an order placed in the last week is refused, so no money goes missing;
+## - the coaching record keeps what race results earned, refuses unknown
+##   achievements, and only signed-up clients can start a season.
 const Balance = preload("res://addons/hatchery/core/balance.gd")
 const AtomicFile = preload("res://addons/hatchery/storage/atomic_file.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
@@ -20,9 +22,13 @@ const SessionReport = preload("res://scripts/core/session_report.gd")
 const WeekRules = preload("res://scripts/core/week_rules.gd")
 const RoutineRules = preload("res://scripts/core/routine_rules.gd")
 const ShopRules = preload("res://scripts/core/shop_rules.gd")
+const CareerSave = preload("res://scripts/core/career_save.gd")
+const Unlocks = preload("res://scripts/core/unlocks.gd")
+const RosterRules = preload("res://scripts/core/roster_rules.gd")
 
 const FOLDER: String = "user://checks"
 const PATH: String = FOLDER + "/save_check.json"
+const CAREER_PATH: String = FOLDER + "/career_check.json"
 const SUFFIXES: Array[String] = ["", ".tmp", ".bak", ".corrupt", ".previous"]
 
 var _catalog := Catalog.new()
@@ -43,6 +49,7 @@ func _initialize() -> void:
 	_check_backup_recovery()
 	_check_write_failure()
 	_check_late_order()
+	_check_career()
 	_clean()
 	print("save_check: %d passed, %d failed" % [_passes, _failures])
 	quit(1 if _failures > 0 else 0)
@@ -197,6 +204,30 @@ func _check_late_order() -> void:
 	var cash: int = game.cash
 	_check(not ShopRules.problem(game, item).is_empty(), "late order: the last week refuses an order (%s)" % ShopRules.problem(game, item))
 	_check(not ShopRules.buy(game, item) and game.cash == cash, "late order: no money is taken")
+
+
+## A new coach starts with nothing and the introductory pair; a sub-four
+## finish earns every easier result too, signs up who waited for them, and
+## survives a reload. A record naming an unknown achievement is refused.
+func _check_career() -> void:
+	_clean()
+	var game := GameState.new(_catalog)
+	game.new_game(5)
+	_check(game.cash == 0, "career: a new season starts with no money")
+	_check(not RosterRules.problem(game, ["hannah"]).is_empty(), "career: a client who hasn't signed up can't start a season")
+	_check(RosterRules.problem(game, RosterRules.intro(game)).is_empty(), "career: the introductory pair can always start")
+	var earned: Array = Unlocks.record(game, [{"finished": true, "minutes": 238.4}, {"finished": false, "minutes": 400.0}])
+	_check(earned == ["finish", "sub5", "sub4"], "career: a 3:58 finish earns finish, sub5 and sub4 (got %s)" % str(earned))
+	_check(Unlocks.record(game, [{"finished": true, "minutes": 330.0}]).is_empty(), "career: an easier result earns nothing new")
+	_check(Unlocks.is_open(game, "dev") and not Unlocks.is_open(game, "hannah"), "career: sub-four signs up Dev but not Hannah")
+	var store := CareerSave.new(CAREER_PATH)
+	_check(store.save(game.achievements), "career: the record saves (%s)" % store.last_error())
+	_check(CareerSave.new(CAREER_PATH).load_achievements() == game.achievements, "career: the record loads back the same")
+	_check(not store.save(["finish", "olympics"]), "career: an unknown achievement is refused")
+	_check(not store.save(["finish", "finish"]), "career: an achievement listed twice is refused")
+	for suffix in SUFFIXES:
+		if FileAccess.file_exists(CAREER_PATH + suffix):
+			DirAccess.remove_absolute(CAREER_PATH + suffix)
 
 
 # --- Playing -----------------------------------------------------------------

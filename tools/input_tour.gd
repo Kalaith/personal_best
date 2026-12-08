@@ -47,6 +47,10 @@ func tour() -> void:
 	AudioServer.set_bus_mute(AudioServer.get_bus_index("Master"), true)
 	main.save.store.enabled = false
 	main.settings.store.save_enabled = false
+	# A new coach: only the introductory pair has signed up, and the tour's
+	# race results stay out of the player's coaching record.
+	main.career.store.enabled = false
+	main.game.achievements = []
 	# The title was built before saving was turned off; rebuild it without the player's save.
 	main.show_title()
 	await frames(5)

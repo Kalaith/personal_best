@@ -214,7 +214,7 @@ static func icon_control(kind: String, size: float, colour: Color, tip: String =
 
 
 ## Draws icon `kind` inside `box` on `canvas_item`: bolt, flame, heart, star,
-## coin, diamond, check, cross, up, down, sun, cloud, rain, person.
+## coin, diamond, check, cross, up, down, sun, cloud, rain, person, lock.
 static func icon(canvas_item: CanvasItem, kind: String, box: Rect2, colour: Color) -> void:
 	var at := func(x: float, y: float) -> Vector2: return box.position + Vector2(box.size.x * x, box.size.y * y)
 	var unit: float = box.size.x
@@ -261,6 +261,12 @@ static func icon(canvas_item: CanvasItem, kind: String, box: Rect2, colour: Colo
 			if kind == "rain":
 				for x in [0.3, 0.5, 0.7]:
 					canvas_item.draw_line(at.call(x, 0.78), at.call(x - 0.06, 0.98), Style.HOLD, 2.5, true)
+		"lock":
+			canvas_item.draw_arc(at.call(0.5, 0.42), unit * 0.22, PI, TAU, 12, colour, maxf(2.5, unit * 0.11), true)
+			canvas_item.draw_line(at.call(0.28, 0.42), at.call(0.28, 0.5), colour, maxf(2.5, unit * 0.11), true)
+			canvas_item.draw_line(at.call(0.72, 0.42), at.call(0.72, 0.5), colour, maxf(2.5, unit * 0.11), true)
+			canvas_item.draw_rect(Rect2(at.call(0.16, 0.48), Vector2(unit * 0.68, unit * 0.46)), colour)
+			canvas_item.draw_circle(at.call(0.5, 0.68), unit * 0.07, Style.INK)
 		"person":
 			canvas_item.draw_circle(at.call(0.5, 0.28), unit * 0.2, colour)
 			canvas_item.draw_colored_polygon(PackedVector2Array([at.call(0.15, 0.95), at.call(0.25, 0.55), at.call(0.75, 0.55), at.call(0.85, 0.95)]), colour)

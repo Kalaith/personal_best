@@ -151,8 +151,11 @@ the numbers are tuned only against the scripted coaches in `tools/season_sim.gd`
 
 ## Gym, money and reputation
 
-- **Starting cash $250.** Session fees: Jordan $35, Peg $45, +10 % per
-  reputation level above 1. No rent or running costs.
+- **Starting cash $0.** Every season opens with an empty till: the first
+  purchase is paid for by the first week's fees (foam rollers by week 2).
+  Session fees: Jordan $35, Peg $45, +10 % per reputation level above 1. No
+  rent or running costs. season_sim shows goals unchanged from the old $250
+  start; only end-of-season cash is $250 lower.
 - **Reputation is points-based**: a passed mini goal is 1 point, a reached
   marathon goal 3 (= the GDD's +1 level), withdrawing or racing injured −3.
   Every 3 points is a level. Without mini goals counting, the Reputation-2
@@ -268,6 +271,33 @@ rates: review after playtesting.
   for a bounded intake/editor check. Exit still reports resource/ObjectDB
   cleanup warnings. Browser, gamepad, alternate scales and human play feel
   remain unverified.
+
+## Clients sign up from the shed's record (9 December 2026)
+
+- A new coach can pick only Jordan and Peg. Everyone else waits for a race
+  result that speaks to their personality, earned by any client in any
+  season and kept in `user://personal_best_career.json` (not the season
+  save, so a new season never clears it):
+  - **Finisher** (anyone crosses the line inside the 6:00 cut-off): Mei
+    (analytical, wants proof the shed can get a beginner there) and Frank
+    (social, hears it on the harbour front).
+  - **Under five**: Amara (social, the ward talks) and Sione (anxious, his
+    daughters show him a runner who didn't let anyone down).
+  - **Under four**: Dev (analytical, a data point for his model).
+  - **Under three**: Hannah (competitive, only a sub-three coach is worth
+    her time).
+- "Finish a marathon" and "under 6 hours" were one result (the cut-off is
+  6:00), so they are one achievement.
+- **Sub-three is not reachable yet, on purpose.** A good coach takes Jordan
+  to 3:22–3:32 and near-perfect coaching about 3:15–3:23; race time is
+  capped at 93 % of the client's own goal at full readiness. It stays as the
+  long-term goal for future gear and for running Jordan again; Hannah stays
+  locked until then.
+- Unlocks are not ordered hardest-last by goal: Jordan's goal already beats
+  four of them, so a good first season usually opens Finisher, Under five and
+  Under four at once.
+- The record is also rebuilt from a finished season's save at launch, so a
+  failed write of the record loses nothing for good.
 
 ## Remaining playtest checks
 

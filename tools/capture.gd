@@ -30,6 +30,10 @@ func tour() -> void:
 	AudioServer.set_bus_mute(AudioServer.get_bus_index("Master"), true)
 	main.save.store.enabled = false
 	main.settings.store.save_enabled = false
+	# A new coach: only the introductory pair has signed up, and the tour's
+	# race results stay out of the player's coaching record.
+	main.career.store.enabled = false
+	main.game.achievements = []
 	await shot("01_title")
 	main.open_settings()
 	await frames(10)
@@ -78,8 +82,12 @@ func tour() -> void:
 	main.show_shop()
 	await frames(5)
 	await shot("07_shop")
-	# A purchase whose save fails is undone and the shop says so at once.
+	# A purchase whose save fails is undone and the shop says so at once. A
+	# new coach starts with nothing, so the till is filled for this one shot.
+	var cash: int = main.game.cash
+	main.game.cash = 250
 	await _with_failing_saves(func() -> void: main._buy(_first_buyable()))
+	main.game.cash = cash
 	await frames(5)
 	await shot("07b_shop_rollback")
 	main._start_week()
@@ -164,6 +172,7 @@ func _play_practice() -> void:
 ## goal and the finale, to check every multi-client layout.
 func _five_client_season() -> void:
 	var game: RefCounted = main.game
+	game.achievements = load("res://scripts/core/unlocks.gd").ids()
 	load("res://scripts/core/roster_rules.gd").start(game, 99, ["amara", "dev", "sione", "hannah", "mei"])
 	for state in game.clients:
 		state.routine = RoutineRules.suggested(state, game.block().id, game)

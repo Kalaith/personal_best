@@ -2,7 +2,7 @@
 	"schema_version": 1,
 	"campaign": {
 		"weeks": 12,
-		"start_cash": 250,
+		"start_cash": 0,
 		"seed": 20261020,
 		"days": ["Mon", "Tue", "Wed", "Thu", "Fri"],
 		"intro_roster": ["jordan", "peg"],
@@ -17,6 +17,12 @@
 		"weights": {"endurance": 0.45, "pace": 0.2, "strength": 0.15, "recovery": 0.1, "knowledge": 0.1},
 		"race_fatigue_penalty": 0.25
 	},
+	"achievements": [
+		{"id": "finish", "name": "Finisher", "describe": "A client finishes the marathon"},
+		{"id": "sub5", "name": "Under five", "describe": "A client finishes under 5:00", "under_minutes": 300},
+		{"id": "sub4", "name": "Under four", "describe": "A client finishes under 4:00", "under_minutes": 240},
+		{"id": "sub3", "name": "Under three", "describe": "A client finishes under 3:00", "under_minutes": 180}
+	],
 	"milestones": [
 		{"week": 4, "name": "30-minute continuous effort", "short": "30-minute effort", "threshold": 35},
 		{"week": 8, "name": "Half-marathon distance", "short": "Half marathon", "threshold": 60},

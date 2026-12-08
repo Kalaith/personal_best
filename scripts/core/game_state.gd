@@ -22,6 +22,9 @@ var clients: Array[ClientState] = []
 var intake_done: int = 0
 ## Short notes from finished weeks, newest last, for the planner's log.
 var notes: Array = []
+## Achievement ids the coach has earned in any season (Unlocks): kept in
+## the career file, not the season save, and untouched by new_game.
+var achievements: Array = []
 var catalog: Catalog
 
 
