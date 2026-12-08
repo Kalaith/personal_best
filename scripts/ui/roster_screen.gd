@@ -2,8 +2,8 @@ extends Control
 ## Choosing the season's clients before week 1: every candidate as a card
 ## (face, goal, personality, experience, days, fee) with a toggle, the
 ## introductory pair one press away, and the shed's capacity shown as pips.
-## Clients still waiting for a race result (Unlocks) show darkened with a
-## lock and the result that brings them in. The rules (unique, at least one,
+## Clients still waiting (Unlocks) show darkened, with what brings them in:
+## a race result and the kit they want, each locked or ticked. The rules (unique, at least one,
 ## capacity, signed up) live in RosterRules; this screen only sends toggles
 ## and the final choice.
 const Style = preload("res://scripts/ui/style.gd")
@@ -160,13 +160,14 @@ func _locked_card(entry: Dictionary) -> Array:
 	inner.add_child(chips)
 	chips.add_child(Charts.chip(personality.name, Style.MUTED, String(personality.about)))
 	inner.add_child(Style.ui.spacer())
-	var need: Dictionary = Unlocks.achievement(Unlocks.needs(game, entry.id))
-	var gate: HBoxContainer = Style.ui.hbox(8)
-	inner.add_child(gate)
-	gate.add_child(Charts.icon_control("lock", 22.0, Style.AMBER))
-	var condition: Label = Style.ui.wrapped(String(need.describe), 14, Style.AMBER)
-	condition.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	gate.add_child(condition)
+	for condition in Unlocks.conditions(game, entry.id):
+		var met: bool = condition.met
+		var gate: HBoxContainer = Style.ui.hbox(8)
+		inner.add_child(gate)
+		gate.add_child(Charts.icon_control("check" if met else "lock", 20.0, Style.GREEN if met else Style.AMBER))
+		var words: Label = Style.ui.wrapped(String(condition.text), 14, Style.GREEN if met else Style.AMBER)
+		words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		gate.add_child(words)
 	var waiting: Button = Style.ui.button("Not signed up yet", Callable(), false, 15)
 	waiting.disabled = true
 	waiting.focus_mode = Control.FOCUS_NONE

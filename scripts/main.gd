@@ -96,9 +96,9 @@ func _ready() -> void:
 		return
 	game = GameState.new(catalog)
 	save = SaveGame.new(catalog)
-	career = CareerSave.new()
-	game.achievements = career.load_achievements()
-	_record_finished_season()
+	career = CareerSave.new(catalog)
+	career.load_into(game)
+	_record_saved_season()
 	_fade = ColorRect.new()
 	_fade.color = Color(0, 0, 0, 0)
 	_fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -212,22 +212,26 @@ func _start_analytics() -> void:
 			analytics.set_enabled(bool(settings.store.values.get(SignalsClient.SETTING_KEY, true))))
 
 
-## A finished season on disk counts toward the record even if the record's
-## own save failed (or came after it), so nothing earned is lost for good.
-func _record_finished_season() -> void:
+## The season on disk counts toward the record (its kit, and its results
+## once finished) even if the record's own save failed or came after it, so
+## nothing earned or bought is lost for good.
+func _record_saved_season() -> void:
 	var saved: Dictionary = save.load_data()
-	if saved.is_empty() or saved.get("phase") != "done":
+	if saved.is_empty():
 		return
-	var finished := GameState.new(catalog)
-	finished.restore(saved)
-	var results: Array = finished.clients.map(func(state: RefCounted) -> Dictionary: return state.event_result)
-	if not Unlocks.record(game, results).is_empty():
+	var season := GameState.new(catalog)
+	season.restore(saved)
+	season.kit = game.kit.duplicate()
+	var grown: bool = season.keep_kit()
+	game.kit = season.kit
+	var results: Array = season.clients.map(func(state: RefCounted) -> Dictionary: return state.event_result) if season.phase == "done" else []
+	if not Unlocks.record(game, results).is_empty() or grown:
 		_save_career()
 
 
 ## The record is rebuilt from a finished season, so a failed write only warns.
 func _save_career() -> void:
-	if not career.save(game.achievements):
+	if not career.save(game):
 		push_warning("Could not save the coaching record: " + career.last_error())
 
 
@@ -301,6 +305,8 @@ func _continue() -> void:
 
 func _save_now() -> bool:
 	if save.save(game.to_dict()):
+		if game.keep_kit():
+			_save_career()
 		return true
 	_notice = "Could not save: " + save.last_error()
 	return false
@@ -474,11 +480,12 @@ func _end_week() -> void:
 func _after_week(summary: Dictionary) -> void:
 	if not summary.marathon.is_empty():
 		var earned: Array = Unlocks.record(game, summary.marathon)
-		_joined = Unlocks.joined_by(game, earned)
-		if not earned.is_empty():
-			_save_career()
-			for id in earned:
-				analytics.milestone_once("achievement_%s" % id)
+		for id in earned:
+			analytics.milestone_once("achievement_%s" % id)
+		game.keep_kit()
+		_joined = Unlocks.newly_open(game)
+		Unlocks.announce(game, _joined)
+		_save_career()
 		_save_or_hold(func() -> void:
 			analytics.milestone_once("marathon_reached")
 			analytics.run_ended(RunReport.ended(game, summary.marathon, "completed", analytics.run_seconds()))

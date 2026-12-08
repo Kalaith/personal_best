@@ -207,8 +207,9 @@ func _check_late_order() -> void:
 
 
 ## A new coach starts with nothing and the introductory pair; a sub-four
-## finish earns every easier result too, signs up who waited for them, and
-## survives a reload. A record naming an unknown achievement is refused.
+## finish earns every easier result too, but Dev also waits for his
+## treadmill, which then stays for later seasons. The record survives a
+## reload and refuses unknown achievements and kit.
 func _check_career() -> void:
 	_clean()
 	var game := GameState.new(_catalog)
@@ -219,12 +220,23 @@ func _check_career() -> void:
 	var earned: Array = Unlocks.record(game, [{"finished": true, "minutes": 238.4}, {"finished": false, "minutes": 400.0}])
 	_check(earned == ["finish", "sub5", "sub4"], "career: a 3:58 finish earns finish, sub5 and sub4 (got %s)" % str(earned))
 	_check(Unlocks.record(game, [{"finished": true, "minutes": 330.0}]).is_empty(), "career: an easier result earns nothing new")
-	_check(Unlocks.is_open(game, "dev") and not Unlocks.is_open(game, "hannah"), "career: sub-four signs up Dev but not Hannah")
-	var store := CareerSave.new(CAREER_PATH)
-	_check(store.save(game.achievements), "career: the record saves (%s)" % store.last_error())
-	_check(CareerSave.new(CAREER_PATH).load_achievements() == game.achievements, "career: the record loads back the same")
-	_check(not store.save(["finish", "olympics"]), "career: an unknown achievement is refused")
-	_check(not store.save(["finish", "finish"]), "career: an achievement listed twice is refused")
+	_check(not Unlocks.is_open(game, "dev"), "career: Dev waits for a treadmill even after a sub-four")
+	game.pending = ["treadmill"]
+	_check(game.keep_kit() and Unlocks.is_open(game, "dev") and not Unlocks.is_open(game, "hannah"), "career: a treadmill on order signs up Dev, but not Hannah")
+	game.new_game(6)
+	_check(game.owns("treadmill") and game.cash == 0, "career: the next season opens with the treadmill and no money")
+	var store := CareerSave.new(_catalog, CAREER_PATH)
+	_check(store.save(game), "career: the record saves (%s)" % store.last_error())
+	var back := GameState.new(_catalog)
+	CareerSave.new(_catalog, CAREER_PATH).load_into(back)
+	_check(back.achievements == game.achievements and back.kit == game.kit, "career: the record loads back the same")
+	game.achievements = ["finish", "olympics"]
+	_check(not store.save(game), "career: an unknown achievement is refused")
+	game.achievements = ["finish", "finish"]
+	_check(not store.save(game), "career: an achievement listed twice is refused")
+	game.achievements = []
+	game.kit = ["jetpack"]
+	_check(not store.save(game), "career: unknown kit is refused")
 	for suffix in SUFFIXES:
 		if FileAccess.file_exists(CAREER_PATH + suffix):
 			DirAccess.remove_absolute(CAREER_PATH + suffix)

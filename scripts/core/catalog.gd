@@ -290,7 +290,7 @@ func _load_clients(data: Dictionary) -> void:
 
 
 ## Achievements are unique and ordered easiest first; every client's unlock
-## names one and says why they signed up.
+## names one, the kit they want in the shed, and says why they signed up.
 func _check_achievements() -> void:
 	var rules := DataRules.new(errors, "balance.achievements")
 	var entries: Array = Balance.list("achievements")
@@ -308,6 +308,7 @@ func _check_achievements() -> void:
 		var check := DataRules.new(errors, "clients[%s].unlock" % entry.id)
 		if check.object(entry, "unlock"):
 			check.one_of(entry.unlock, "achievement", ids)
+			check.one_of(entry.unlock, "kit", shop_order.filter(func(id: String) -> bool: return not bool(shop_items[id].get("future", false))))
 			check.text(entry.unlock, "line")
 
 

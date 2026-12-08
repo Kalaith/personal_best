@@ -25,6 +25,11 @@ var notes: Array = []
 ## Achievement ids the coach has earned in any season (Unlocks): kept in
 ## the career file, not the season save, and untouched by new_game.
 var achievements: Array = []
+## Shop purchases the shed keeps for every later season (career file):
+## a new season starts with the starting kit and these.
+var kit: Array = []
+## Clients already announced as signed up, so each is welcomed once.
+var announced: Array = []
 var catalog: Catalog
 
 
@@ -41,6 +46,7 @@ func new_game(seed_value: int, roster: Array = []) -> void:
 	rep_points = 0
 	campaign_seed = seed_value
 	owned = catalog.starting_equipment.map(func(item: Dictionary) -> String: return item.id)
+	owned.append_array(catalog.shop_order.filter(func(id: String) -> bool: return kit.has(id)))
 	pending = []
 	notes = []
 	intake_done = 0
@@ -64,6 +70,18 @@ func reputation() -> int:
 	return mini(level, Balance.integer("income.max_reputation"))
 
 
+## Keeps this season's purchases (arrived or on the way) for every later
+## season. True when the kept kit grew.
+func keep_kit() -> bool:
+	var grown: bool = false
+	for id in owned + pending:
+		if catalog.shop_items.has(id) and not kit.has(id):
+			kit.append(id)
+			grown = true
+	kit = catalog.shop_order.filter(func(id: String) -> bool: return kit.has(id))
+	return grown
+
+
 func has_effect(effect: String) -> bool:
 	for id in owned:
 		if catalog.shop_items.has(id) and (catalog.shop_items[id].effects as Array).has(effect):
@@ -76,8 +94,13 @@ func owns(id: String) -> bool:
 
 
 func capacity() -> int:
+	return capacity_with(owned)
+
+
+## The shed's client capacity with the items `ids`.
+func capacity_with(ids: Array) -> int:
 	var total: int = Balance.integer("gym.base_capacity")
-	for id in owned:
+	for id in ids:
 		if catalog.shop_items.has(id):
 			total += int(catalog.shop_items[id].get("clients", 0))
 	return total

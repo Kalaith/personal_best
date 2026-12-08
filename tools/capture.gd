@@ -34,6 +34,8 @@ func tour() -> void:
 	# race results stay out of the player's coaching record.
 	main.career.store.enabled = false
 	main.game.achievements = []
+	main.game.kit = []
+	main.game.announced = []
 	await shot("01_title")
 	main.open_settings()
 	await frames(10)
@@ -173,6 +175,7 @@ func _play_practice() -> void:
 func _five_client_season() -> void:
 	var game: RefCounted = main.game
 	game.achievements = load("res://scripts/core/unlocks.gd").ids()
+	game.kit = ["foam_rollers", "hr_monitor", "rowing_machine", "treadmill", "track_membership", "shed_extension"]
 	load("res://scripts/core/roster_rules.gd").start(game, 99, ["amara", "dev", "sione", "hannah", "mei"])
 	for state in game.clients:
 		state.routine = RoutineRules.suggested(state, game.block().id, game)

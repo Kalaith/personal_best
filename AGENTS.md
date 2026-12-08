@@ -18,7 +18,7 @@ Personal Best is a 2D coaching game: the player is a personal trainer working ou
 - Rules live in `scripts/core/` (no scene tree, all randomness from seeded generators forked per week and client). Screens live in `scripts/ui/`; they read state and call core functions, never change state any other way.
 - Balance numbers live in `data/balance.json`; clients, exercises and the shop live in `data/clients.json`, `data/exercises.json` and `data/shop.json` with stable ids. `scripts/core/catalog.gd` validates all of them at startup.
 - The campaign is saved at the weekly planner only (`user://personal_best_save.json`). A purchase is refused if saving it fails.
-- Who can be picked for a roster beyond Jordan and Peg comes from the coach's race-result achievements (`scripts/core/unlocks.gd`, `balance.json` `achievements`, each client's `unlock`), kept across seasons in `user://personal_best_career.json` (`career_save.gd`) and rebuilt from a finished season's save at launch. Tours and captures start as a new coach and never write it.
+- Who can be picked for a roster beyond Jordan and Peg comes from the coach's race-result achievements and the kit in the shed (`scripts/core/unlocks.gd`, `balance.json` `achievements`, each client's `unlock`). Achievements, kit bought (kept for every later season) and welcomed clients live in `user://personal_best_career.json` (`career_save.gd`), rebuilt from the season save at launch. Tours and captures start as a new coach and never write it.
 
 ## Project checks
 

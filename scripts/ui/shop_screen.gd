@@ -1,7 +1,11 @@
 extends Control
 ## The equipment catalogue. Purchases are paid now and delivered at the
-## start of next week; each piece of equipment takes one of the shed's slots.
+## start of next week; each piece of equipment takes one of the shed's slots
+## and stays in the shed for later seasons. Kit a waiting client wants shows
+## their faces.
 const Style = preload("res://scripts/ui/style.gd")
+const Portrait = preload("res://scripts/ui/portrait.gd")
+const Unlocks = preload("res://scripts/core/unlocks.gd")
 const Widgets = preload("res://scripts/ui/widgets.gd")
 const ShopRules = preload("res://scripts/core/shop_rules.gd")
 
@@ -84,6 +88,9 @@ func _item_row(id: String) -> Array:
 	title.add_child(Style.ui.label(requirements, 14, Style.MUTED))
 	text.add_child(title)
 	text.add_child(Style.ui.wrapped(item.about, 14))
+	var waiting: Array = Unlocks.waiting_for_kit(game, id)
+	if not waiting.is_empty():
+		text.add_child(_waiting(waiting))
 	var action: VBoxContainer = Style.ui.vbox(4)
 	action.custom_minimum_size.x = 220
 	action.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -105,6 +112,21 @@ func _item_row(id: String) -> Array:
 	if not problem.is_empty():
 		action.add_child(_status(problem, Style.MUTED))
 	return [panel, button]
+
+
+## Faces of the clients who won't sign up until this is in the shed.
+func _waiting(entries: Array) -> HBoxContainer:
+	var row: HBoxContainer = Style.ui.hbox(6)
+	var names: Array = entries.map(func(entry: Dictionary) -> String: return String(entry.short))
+	row.tooltip_text = "%s won't train in a shed without it." % " and ".join(names)
+	row.mouse_filter = Control.MOUSE_FILTER_PASS
+	for entry in entries:
+		var face := Portrait.new()
+		face.look = entry.look
+		face.ready.connect(func() -> void: face.custom_minimum_size = Vector2(30, 30))
+		row.add_child(face)
+	row.add_child(Style.ui.label("Wanted by %s" % ", ".join(names), 14, Style.ACCENT))
+	return row
 
 
 func _status(value: String, colour: Color) -> Label:

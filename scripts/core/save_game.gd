@@ -65,7 +65,7 @@ func _valid(data: Dictionary) -> bool:
 		rules.list(game, key)
 	if rules.list(game, "clients", false):
 		rules.unique_ids(game.clients)
-		if (game.clients as Array).size() > Balance.integer("gym.base_capacity"):
+		if (game.clients as Array).size() > _capacity(game):
 			rules.fail("more clients than the shed holds")
 		rules.integer_between(game, "intake_done", 0, (game.clients as Array).size())
 	if not errors.is_empty():
@@ -223,3 +223,13 @@ func _check_result(check: DataRules, result: Dictionary, client_id: String, done
 			for line in result[key]:
 				if not line is String:
 					check.fail(key + " must be text")
+
+
+## Clients the saved shed holds: the base plus what its kit adds.
+func _capacity(game: Dictionary) -> int:
+	var total: int = Balance.integer("gym.base_capacity")
+	if game.get("owned") is Array:
+		for id in game.owned:
+			if id is String and catalog.shop_items.has(id):
+				total += int(catalog.shop_items[id].get("clients", 0))
+	return total

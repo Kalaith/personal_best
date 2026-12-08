@@ -50,7 +50,9 @@ func _ready() -> void:
 	rep.mouse_filter = Control.MOUSE_FILTER_PASS
 	header.add_child(rep)
 	var view := GymView.new()
-	view.custom_minimum_size = Vector2(0, 130)
+	var nearly: Array = Unlocks.waiting_on_kit_only(game)
+	var arrivals: bool = not joined.is_empty() or not nearly.is_empty()
+	view.custom_minimum_size = Vector2(0, 90 if arrivals else 130)
 	view.owned = game.owned
 	view.look = game.clients[0].def.look if achieved > 0 else {}
 	view.client_x = 0.66
@@ -77,8 +79,11 @@ func _ready() -> void:
 	for result in results:
 		cards.add_child(_journey(result))
 	if not joined.is_empty():
-		column.add_child(_arrivals())
-	column.add_child(Style.ui.wrapped("Same race, same twelve weeks, different people. Pick a new roster and do it again.", 16))
+		column.add_child(_arrivals("star", "Signed up for next season", joined, Style.GREEN))
+	if not nearly.is_empty():
+		column.add_child(_arrivals("lock", "Will sign up once the shed has their kit", nearly, Style.AMBER))
+	if not arrivals:
+		column.add_child(Style.ui.wrapped("Same race, same twelve weeks, different people. Pick a new roster and do it again.", 16))
 	var buttons: HBoxContainer = Style.ui.hbox(12)
 	buttons.alignment = BoxContainer.ALIGNMENT_END
 	column.add_child(buttons)
@@ -129,18 +134,18 @@ func _journey(result: Dictionary) -> PanelContainer:
 	return panel
 
 
-## The clients these results won over, each with the result that did it;
-## what they said is in the tooltip.
-func _arrivals() -> HFlowContainer:
+## A row of clients (`entries`) under a heading, each with what they wait
+## for or what won them over; what they said is in the tooltip.
+func _arrivals(icon: String, heading: String, entries: Array, colour: Color) -> HFlowContainer:
 	var row := HFlowContainer.new()
 	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_theme_constant_override("h_separation", 18)
 	row.add_theme_constant_override("v_separation", 6)
 	var title: HBoxContainer = Style.ui.hbox(8)
-	title.add_child(Charts.icon_control("star", 26.0, Style.AMBER, "New clients can now be added to a roster."))
-	title.add_child(Style.ui.heading("Signed up for next season", 22))
+	title.add_child(Charts.icon_control(icon, 26.0, Style.AMBER))
+	title.add_child(Style.ui.heading(heading, 22))
 	row.add_child(title)
-	for entry in joined:
+	for entry in entries:
 		var badge: HBoxContainer = Style.ui.hbox(8)
 		badge.tooltip_text = "%s: \"%s\"" % [entry.short, String(entry.unlock.line)]
 		badge.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -149,8 +154,11 @@ func _arrivals() -> HFlowContainer:
 		face.ready.connect(func() -> void: face.custom_minimum_size = Vector2(46, 46))
 		badge.add_child(face)
 		badge.add_child(Style.ui.heading(String(entry.short), 20))
-		var need: Dictionary = Unlocks.achievement(Unlocks.needs(game, entry.id))
-		badge.add_child(Charts.chip(String(need.name), Style.GREEN, String(need.describe)))
+		for condition in Unlocks.conditions(game, entry.id):
+			if colour != Style.GREEN and condition.met:
+				continue
+			var label: String = String(Unlocks.achievement(condition.id).name) if condition.kind == "result" else game.catalog.equipment_name(condition.id)
+			badge.add_child(Charts.chip(label, colour, String(condition.text)))
 		row.add_child(badge)
 	return row
 

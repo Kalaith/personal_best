@@ -1,10 +1,11 @@
 extends RefCounted
 ## Who will train at the shed. A new coach has only the introductory pair;
 ## everyone else signs up once the shed has a race result that speaks to
-## them (a finisher, a sub-five, sub-four or sub-three runner), as their
-## catalog entry's `unlock` says. Achievements are earned from marathon
-## results and kept for every later season (CareerSave), in
-## `GameState.achievements`.
+## them (a finisher, a sub-five, sub-four or sub-three runner) and the kit
+## they want to train with, as their catalog entry's `unlock` says.
+## Achievements are earned from marathon results and kit is kept from
+## purchases; both last every later season (CareerSave), in
+## `GameState.achievements` and `GameState.kit`.
 const Balance = preload("res://addons/hatchery/core/balance.gd")
 
 
@@ -53,11 +54,50 @@ static func needs(game: RefCounted, client_id: String) -> String:
 	return String(unlock.get("achievement", ""))
 
 
+## The shop item a client waits for, or "".
+static func kit_needed(game: RefCounted, client_id: String) -> String:
+	var unlock: Dictionary = game.catalog.client(client_id).get("unlock", {})
+	return String(unlock.get("kit", ""))
+
+
 static func is_open(game: RefCounted, client_id: String) -> bool:
+	return conditions(game, client_id).all(func(condition: Dictionary) -> bool: return condition.met)
+
+
+## What a client is waiting for: [{kind: "result" or "kit", id, text, met}],
+## empty for the introductory pair.
+static func conditions(game: RefCounted, client_id: String) -> Array:
+	var result: Array = []
 	var need: String = needs(game, client_id)
-	return need.is_empty() or game.achievements.has(need)
+	if not need.is_empty():
+		result.append({"kind": "result", "id": need, "text": String(achievement(need).describe), "met": game.achievements.has(need)})
+	var item: String = kit_needed(game, client_id)
+	if not item.is_empty():
+		var met: bool = game.kit.has(item) or game.owned.has(item)
+		result.append({"kind": "kit", "id": item, "text": "%s in the shed" % game.catalog.equipment_name(item), "met": met})
+	return result
 
 
-## Catalog entries of the clients that `achievement_ids` brought to the door.
-static func joined_by(game: RefCounted, achievement_ids: Array) -> Array:
-	return game.catalog.clients.filter(func(entry: Dictionary) -> bool: return achievement_ids.has(needs(game, entry.id)))
+## Catalog entries of clients who have signed up but not been welcomed yet.
+static func newly_open(game: RefCounted) -> Array:
+	return game.catalog.clients.filter(func(entry: Dictionary) -> bool: return entry.has("unlock") and not game.announced.has(entry.id) and is_open(game, entry.id))
+
+
+## Remembers that `entries` were welcomed, so they are not again.
+static func announce(game: RefCounted, entries: Array) -> void:
+	for entry in entries:
+		if not game.announced.has(entry.id):
+			game.announced.append(entry.id)
+
+
+## Catalog entries of clients won over by the shed's results who only wait
+## for their kit.
+static func waiting_on_kit_only(game: RefCounted) -> Array:
+	return game.catalog.clients.filter(func(entry: Dictionary) -> bool:
+		var open: Array = conditions(game, entry.id).filter(func(condition: Dictionary) -> bool: return not condition.met)
+		return open.size() == 1 and open[0].kind == "kit")
+
+
+## Clients still waiting for the shop item `id`.
+static func waiting_for_kit(game: RefCounted, id: String) -> Array:
+	return game.catalog.clients.filter(func(entry: Dictionary) -> bool: return kit_needed(game, entry.id) == id and not game.kit.has(id) and not game.owned.has(id))

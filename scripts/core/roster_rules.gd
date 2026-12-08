@@ -13,10 +13,10 @@ static func intro(game: RefCounted) -> Array:
 	return Balance.list("campaign.intro_roster").duplicate()
 
 
-## How many clients a season can start with: the shed's capacity before any
-## purchase (a new season starts with the starting kit only).
-static func limit(_game: RefCounted) -> int:
-	return Balance.integer("gym.base_capacity")
+## How many clients a season can start with: the shed's capacity with the
+## kit it keeps from earlier seasons.
+static func limit(game: RefCounted) -> int:
+	return game.capacity_with(game.kit)
 
 
 ## "" when `ids` is a roster this season can start with, else why not.

@@ -298,6 +298,19 @@ rates: review after playtesting.
   Under four at once.
 - The record is also rebuilt from a finished season's save at launch, so a
   failed write of the record loses nothing for good.
+- **Clients also want their kit in the shed**, and **kit now stays between
+  seasons** (each season still opens with $0). Frank and Amara want foam
+  rollers (slow recovery, wrecked sleep), Mei a heart-rate monitor (the
+  numbers), Dev a treadmill (its pace display stops him starting too fast),
+  Sione a rowing machine (low-impact endurance) and Hannah a track
+  membership (an ex-800 m runner). Foam rollers, rowing machine and treadmill
+  need three slots and the shed has two free, so signing up everyone needs
+  the shed extension too; its "+2 clients for later seasons" is now true,
+  and a season's roster limit counts the kept kit.
+- Kit counts once it is saved (bought, even if not yet delivered). The shop
+  shows the faces of clients waiting for an item; the roster ticks or locks
+  each condition; the finale welcomes new sign-ups once and lists who only
+  waits for kit.
 
 ## Remaining playtest checks
 

@@ -51,6 +51,8 @@ func tour() -> void:
 	# race results stay out of the player's coaching record.
 	main.career.store.enabled = false
 	main.game.achievements = []
+	main.game.kit = []
+	main.game.announced = []
 	# The title was built before saving was turned off; rebuild it without the player's save.
 	main.show_title()
 	await frames(5)
