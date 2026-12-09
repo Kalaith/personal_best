@@ -26,7 +26,7 @@ func _ready() -> void:
 	var why: Label = Style.ui.wrapped(reason, 17)
 	why.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(why)
-	var safe: Label = Style.ui.wrapped("Your season is safe while the game stays open. Free some space or close other programs using the save folder, then try again.", 15, Style.MUTED)
+	var safe: Label = Style.ui.wrapped("Your season is safe while the game is open. Free some space, then retry.", 15, Style.MUTED)
 	safe.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(safe)
 	var buttons: HBoxContainer = Style.ui.hbox(12)

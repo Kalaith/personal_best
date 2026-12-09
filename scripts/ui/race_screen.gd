@@ -76,12 +76,12 @@ func _story_card() -> PanelContainer:
 		head.add_child(Style.ui.heading(String(result.time), 34, Style.GREEN if result.achieved else Style.AMBER))
 		if result.finished:
 			var place: Label = Style.ui.utility("#%d of %d" % [int(result.position), int(result.field)], 18, Style.MUTED)
-			place.tooltip_text = "Finishing position in the field"
+			place.tooltip_text = "Finishing position"
 			place.mouse_filter = Control.MOUSE_FILTER_PASS
 			head.add_child(place)
 	var predicted: float = float(result.get("predicted_minutes", result.minutes))
 	var spread: float = float(result.spread)
-	var tip: String = "Goal: %s. The shaded band is where race-day luck (±%.0f%%) could land the time." % [result.goal, spread * 100.0]
+	var tip: String = "Goal: %s. Shading: race-day luck (±%.0f%%)." % [result.goal, spread * 100.0]
 	inner.add_child(Charts.time_chart(predicted * (1.0 - spread), predicted * (1.0 + spread), float(result.get("goal_minutes", result.minutes)), 0.0 if result.withdrew else float(result.minutes), float(result.get("cutoff_minutes", 0.0)), 560.0, tip))
 	var strong: int = result.moments.size() - 1 - (1 if result.withdrew else 0)
 	for i in range(result.moments.size()):
@@ -111,7 +111,7 @@ func _side_card() -> PanelContainer:
 	var tired: VBoxContainer = Style.ui.vbox(4)
 	tired.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	ready.add_child(tired)
-	tired.add_child(Charts.meter("fatigue", float(result.race_fatigue), Style.RED if float(result.race_fatigue) >= 30.0 else Style.AMBER, "Fatigue carried into race day: %d" % int(round(float(result.race_fatigue))), 90.0))
+	tired.add_child(Charts.meter("fatigue", float(result.race_fatigue), Style.RED if float(result.race_fatigue) >= 30.0 else Style.AMBER, "Race-day fatigue: %d" % int(round(float(result.race_fatigue))), 90.0))
 	if result.niggle:
 		tired.add_child(Style.ui.label("× Injured", 15, Style.RED))
 	var mini: int = int(result.bonuses) - int(result.bonus)
@@ -124,7 +124,7 @@ func _side_card() -> PanelContainer:
 		sum.add_child(Style.ui.utility("%+d" % int(result.rep_change), 20, Style.GREEN if result.rep_change > 0 else Style.RED))
 	inner.add_child(sum)
 	var parts: Array = [["Fees", result.fees, FEES], ["Mini goals", mini, MINI], ["Marathon", result.bonus, MARATHON]]
-	inner.add_child(Charts.stack_bar(parts.map(func(p: Array) -> Dictionary: return {"value": p[1], "colour": p[2]}), 230.0, "The goal bonus is lost if the goal is missed; session fees are never taken back."))
+	inner.add_child(Charts.stack_bar(parts.map(func(p: Array) -> Dictionary: return {"value": p[1], "colour": p[2]}), 230.0, "A missed goal loses the bonus, never the fees."))
 	for part in parts:
 		var item: HBoxContainer = Style.ui.hbox(8)
 		var swatch := ColorRect.new()

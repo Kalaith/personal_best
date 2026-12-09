@@ -32,9 +32,9 @@ func _ready() -> void:
 	header.add_child(Widgets.resource_value("Reputation", str(game.reputation())))
 	var overview: HBoxContainer = Style.ui.hbox(20)
 	if ShopRules.arrives_in_season(game):
-		overview.add_child(Style.ui.label("Delivery · start of next week", 15, Style.MUTED))
+		overview.add_child(Style.ui.label("Delivered next week", 15, Style.MUTED))
 	else:
-		overview.add_child(Style.ui.label("No more deliveries before race day", 15, Style.AMBER))
+		overview.add_child(Style.ui.label("No deliveries before race day", 15, Style.AMBER))
 	overview.add_child(Style.ui.spacer())
 	var inventory: HBoxContainer = Widgets.resource_value("Kit slots", "%d / %d" % [game.slots_used(), game.slots_total()])
 	inventory.tooltip_text = "In the shed: " + ", ".join(game.owned.map(func(id: String) -> String: return game.catalog.equipment_name(id)))
@@ -107,7 +107,7 @@ func _item_row(id: String) -> Array:
 	var problem: String = ShopRules.problem(game, id)
 	var button: Button = Style.ui.button("Buy · $%d" % int(item.cost), func() -> void: buy.emit(id), problem.is_empty(), 16)
 	button.disabled = not problem.is_empty()
-	button.tooltip_text = problem if not problem.is_empty() else "Order %s for delivery next week" % item.name
+	button.tooltip_text = problem if not problem.is_empty() else "Order %s" % item.name
 	action.add_child(button)
 	if not problem.is_empty():
 		action.add_child(_status(problem, Style.MUTED))

@@ -31,7 +31,7 @@ func _ready() -> void:
 	header.add_child(KeyPanel.button(self, game.catalog))
 	header.add_child(Style.ui.spacer())
 	var share: int = int(round(report.performance * 100.0))
-	header.add_child(Charts.ring(report.performance * 100.0, 0.0, 76.0, "%d%%" % share, "Session performance: the average of every exercise's coaching score. It scales the gains from every exercise in the session, so strong coaching anywhere lifts %s's progress everywhere." % client.def.short, -1.0, Style.ui.palette.level_color(report.performance)))
+	header.add_child(Charts.ring(report.performance * 100.0, 0.0, 76.0, "%d%%" % share, "Session performance: average coaching score. Scales all of %s's gains." % client.def.short, -1.0, Style.ui.palette.level_color(report.performance)))
 	column.add_child(_takeaways())
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -113,16 +113,16 @@ func _exercise_card(exercise: Dictionary) -> PanelContainer:
 		marks.add_child(_peak_mark(peak))
 	if absf(exercise.peak_bonus) > 0.001:
 		var bonus: Label = Style.ui.utility("%+d%%" % int(round(exercise.peak_bonus * 100.0)), 17, Style.GREEN if exercise.peak_bonus > 0.0 else Style.RED)
-		bonus.tooltip_text = "Peak moments: %+d%% progress from this exercise" % int(round(exercise.peak_bonus * 100.0))
+		bonus.tooltip_text = "Peak moments: %+d%% progress" % int(round(exercise.peak_bonus * 100.0))
 		bonus.mouse_filter = Control.MOUSE_FILTER_PASS
 		marks.add_child(bonus)
 	for key in Catalog.ATTRIBUTES:
 		if float(exercise.gains.get(key, 0.0)) >= 0.5:
 			marks.add_child(Charts.chip("%s +%.1f" % [Charts.short_name(game.catalog, key), float(exercise.gains[key])], Style.GREEN, game.catalog.attribute_name(key)))
 	if int(exercise.stopped_after) > 0:
-		marks.add_child(Charts.chip("Stopped %d/%d" % [int(exercise.stopped_after), int(exercise.presses)], Style.ACCENT, "Stopped after repeat %d of %d, then recovered." % [int(exercise.stopped_after), int(exercise.presses)]))
+		marks.add_child(Charts.chip("Stopped %d/%d" % [int(exercise.stopped_after), int(exercise.presses)], Style.ACCENT, "Stopped after repeat %d of %d." % [int(exercise.stopped_after), int(exercise.presses)]))
 	if exercise.unsuitable:
-		marks.add_child(Charts.chip("½ value", Style.RED, "Unsuitable for %s today, so it gave half value." % game.client(report.client).def.short))
+		marks.add_child(Charts.chip("½ value", Style.RED, "Unsuitable for %s today: half value." % game.client(report.client).def.short))
 	for peak in exercise.peaks:
 		if peak.tone != "good":
 			inner.add_child(Style.ui.wrapped("%s %s" % [Style.tone_mark(peak.tone), peak.text], 15, Style.tone_color(peak.tone)))

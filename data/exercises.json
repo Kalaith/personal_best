@@ -1,11 +1,11 @@
 {
 	"schema_version": 1,
 	"attributes": [
-		{"id": "endurance", "name": "Endurance", "short": "END", "about": "How long they can keep going. The biggest part of marathon readiness."},
-		{"id": "pace", "name": "Pace", "short": "PAC", "about": "How fast they can hold a steady effort. Turns readiness into a faster finish."},
-		{"id": "strength", "name": "Strength", "short": "STR", "about": "Leg and core strength. Resists injury and keeps form late in the race."},
-		{"id": "recovery", "name": "Recovery", "short": "REC", "about": "How quickly fatigue clears between sessions."},
-		{"id": "knowledge", "name": "Pacing Knowledge", "short": "PK", "about": "Knowing what effort to hold. Makes race day less of a gamble."}
+		{"id": "endurance", "name": "Endurance", "short": "END", "about": "Keeping going. The biggest part of readiness."},
+		{"id": "pace", "name": "Pace", "short": "PAC", "about": "Speed they can hold. A faster finish."},
+		{"id": "strength", "name": "Strength", "short": "STR", "about": "Resists injury, holds form late."},
+		{"id": "recovery", "name": "Recovery", "short": "REC", "about": "How fast fatigue clears."},
+		{"id": "knowledge", "name": "Pacing Knowledge", "short": "PK", "about": "Knowing what effort to hold."}
 	],
 	"efforts": [
 		{"id": "easy", "name": "Easy", "from": 0.0, "to": 0.3},
@@ -34,7 +34,7 @@
 			"effort": 0.18,
 			"goal_fit": {"finish": 1.1, "time": 1.0},
 			"rules": ["no_hard"],
-			"why": "Conversational-pace running builds the aerobic base that every marathon is made of, with little fatigue. Most of a good plan is easy running.",
+			"why": "Builds the aerobic base with little fatigue.",
 			"cue": "Hold a pace they could chat at."
 		},
 		{
@@ -52,7 +52,7 @@
 			"effort": 0.25,
 			"goal_fit": {"finish": 1.15, "time": 1.05},
 			"rules": ["beginner_no_hard", "taper_no_hard"],
-			"why": "The weekly long run teaches the body to keep going for hours. It is the single most marathon-specific session, and the hardest one to keep someone going through.",
+			"why": "The key marathon session: hours on the feet.",
 			"cue": "Keep them going when the distance starts to bite."
 		},
 		{
@@ -70,7 +70,7 @@
 			"effort": 0.66,
 			"goal_fit": {"finish": 0.85, "time": 1.15},
 			"rules": ["beginner_no_hard"],
-			"why": "A sustained 'comfortably hard' effort raises the pace a runner can hold. Essential for a time goal, less useful when the goal is simply to finish.",
+			"why": "Raises the pace they can hold. Key for time goals.",
 			"cue": "Comfortably hard: steady, not racing."
 		},
 		{
@@ -88,7 +88,7 @@
 			"effort": 0.86,
 			"goal_fit": {"finish": 0.75, "time": 1.15},
 			"rules": ["beginner_no_hard", "base_caution", "taper_no_hard"],
-			"why": "Short fast efforts with recoveries build speed. They are the most tiring session in the plan and the easiest to overdo.",
+			"why": "Builds speed. The most tiring session.",
 			"cue": "Decide each repeat: continue, ease off, or stop."
 		},
 		{
@@ -107,7 +107,7 @@
 			"effort": 0.5,
 			"goal_fit": {"finish": 1.05, "time": 1.0},
 			"rules": [],
-			"why": "Strong legs and hips absorb thousands of footstrikes. Strength work lowers injury risk and holds form late in the race.",
+			"why": "Lowers injury risk and holds form late.",
 			"faults": [
 				{"fault": "Knees caving inward", "cue": "Knees out", "show": "knees_cave"},
 				{"fault": "Heels lifting off the floor", "cue": "Weight in the heels", "show": "heels_lift"},
@@ -130,7 +130,7 @@
 			"effort": 0.5,
 			"goal_fit": {"finish": 1.0, "time": 1.0},
 			"rules": [],
-			"why": "Single-leg strength mirrors running, where every stride lands on one leg. It builds balance as well as strength.",
+			"why": "Single-leg strength and balance, like running.",
 			"faults": [
 				{"fault": "Front knee drifting past the toes", "cue": "Longer stride", "show": "knee_past_toes"},
 				{"fault": "Torso leaning over the front leg", "cue": "Stand tall", "show": "torso_lean"},
@@ -153,7 +153,7 @@
 			"effort": 0.45,
 			"goal_fit": {"finish": 1.1, "time": 0.95},
 			"rules": [],
-			"why": "A gentle, joint-friendly way to build leg strength. A good first strength exercise for someone new to training.",
+			"why": "Gentle leg strength. Good for beginners.",
 			"faults": [
 				{"fault": "Pushing off the back foot", "cue": "Drive through the top foot", "show": "back_foot_push"},
 				{"fault": "Knee wobbling side to side", "cue": "Knee over toes", "show": "knee_wobble"},
@@ -175,7 +175,7 @@
 			"effort": 0.45,
 			"goal_fit": {"finish": 0.9, "time": 1.05},
 			"rules": ["beginner_no_hard"],
-			"why": "Quick, springy contacts train the feet and calves and improve running rhythm. High impact, so keep it short for new runners.",
+			"why": "Springy feet and rhythm. High impact.",
 			"cue": "Find a steady, light rhythm."
 		},
 		{
@@ -193,7 +193,7 @@
 			"effort": 0.4,
 			"goal_fit": {"finish": 1.0, "time": 1.0},
 			"rules": [],
-			"why": "Planks and bridges keep the trunk stable so the legs work efficiently when tired. Low fatigue; fits into any session.",
+			"why": "A stable trunk for tired legs. Low fatigue.",
 			"faults": [
 				{"fault": "Hips sagging in the plank", "cue": "Squeeze the glutes", "show": "hips_sag"},
 				{"fault": "Holding their breath", "cue": "Breathe steadily", "show": "breath_hold"},
@@ -215,7 +215,7 @@
 			"effort": 0.1,
 			"goal_fit": {"finish": 1.05, "time": 1.0},
 			"rules": ["no_hard"],
-			"why": "Easy mobility work helps tired legs feel fresher and trains the habit of recovering properly. It removes fatigue instead of adding it.",
+			"why": "Removes fatigue instead of adding it.",
 			"cue": "Keep them relaxed and patient."
 		},
 		{
@@ -233,7 +233,7 @@
 			"effort": 0.4,
 			"goal_fit": {"finish": 1.15, "time": 0.95},
 			"rules": [],
-			"why": "Low-impact aerobic work. Builds endurance without the pounding of running, ideal for someone whose joints are still adapting.",
+			"why": "Endurance without the pounding.",
 			"cue": "Long, smooth strokes at a steady effort."
 		},
 		{
@@ -252,7 +252,7 @@
 			"effort": 0.6,
 			"goal_fit": {"finish": 1.0, "time": 1.05},
 			"rules": ["beginner_no_hard"],
-			"why": "Heavier loading builds strength faster than dumbbells once the movement is learned.",
+			"why": "Heavier load, faster strength.",
 			"faults": [
 				{"fault": "Knees caving inward", "cue": "Knees out", "show": "knees_cave"},
 				{"fault": "Lower back rounding", "cue": "Brace and stay tall", "show": "back_round"},

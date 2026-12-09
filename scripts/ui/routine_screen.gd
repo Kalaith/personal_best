@@ -89,7 +89,7 @@ func _rebuild() -> void:
 		_body.remove_child(child)
 		child.queue_free()
 	_confirm_button.disabled = entries.is_empty()
-	_confirm_button.tooltip_text = "Add an exercise before confirming." if entries.is_empty() else "Use this routine for coached and solo training."
+	_confirm_button.tooltip_text = "Add an exercise first." if entries.is_empty() else "Used for coached and solo training."
 	_count.text = "%d / %d exercises" % [entries.size(), RoutineRules.MAX_ENTRIES]
 	var left: VBoxContainer = Style.ui.vbox(8)
 	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -294,9 +294,9 @@ func _preview() -> PanelContainer:
 	var panel: PanelContainer = parts[0]
 	panel.custom_minimum_size.x = 300
 	panel.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	panel.tooltip_text = "Expected gains at %d%% performance, before peak-moment bonuses. %s also trains alone %d times a week from this routine at half value." % [int(PREVIEW_PERFORMANCE * 100.0), client.def.short, int(client.def.own_sessions_per_week)]
+	panel.tooltip_text = "Gains at %d%% performance. %s also trains alone %d×/week at half value." % [int(PREVIEW_PERFORMANCE * 100.0), client.def.short, int(client.def.own_sessions_per_week)]
 	var column: VBoxContainer = parts[1]
-	column.add_child(Style.ui.label("At %d%% coaching performance" % int(PREVIEW_PERFORMANCE * 100.0), 13, Style.MUTED))
+	column.add_child(Style.ui.label("At %d%% performance" % int(PREVIEW_PERFORMANCE * 100.0), 13, Style.MUTED))
 	column.add_child(Widgets.section_label("Attribute gains"))
 	var totals: Dictionary = {}
 	for entry in entries:

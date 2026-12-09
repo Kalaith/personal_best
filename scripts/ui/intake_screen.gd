@@ -39,7 +39,7 @@ func _ready() -> void:
 	header.add_child(Style.ui.spacer())
 	header.add_child(KeyPanel.button(self, game.catalog))
 	column.add_child(header)
-	_subtitle = Style.ui.label("The %s is twelve weeks away. The shed is small, but it's yours." % event, 16, Style.MUTED)
+	_subtitle = Style.ui.label("The %s: twelve weeks away." % event, 16, Style.MUTED)
 	column.add_child(_subtitle)
 	_view = GymView.new()
 	_view.custom_minimum_size = Vector2(0, 330)
@@ -78,7 +78,7 @@ func _advance() -> void:
 	var lines: Array = client.def.intro
 	if _line < lines.size():
 		_speech.text = "%s: \"%s\"" % [client.def.short, lines[_line]]
-		_next.text = "Go on" if _line < lines.size() - 1 else "Run the intake assessment"
+		_next.text = "Go on" if _line < lines.size() - 1 else "Assess them"
 		if _line == lines.size() - 1:
 			_view.set_activity("shed", "wave", 0.5)
 		return
@@ -120,7 +120,7 @@ func _about_card() -> PanelContainer:
 	var experience: String = String(client.def.experience)
 	chips.add_child(Charts.pips({"none": 0, "some": 1}.get(experience, 2), 3, Style.ACCENT, "Running experience: %s" % experience))
 	for day in client.def.available_days:
-		chips.add_child(Charts.chip(day, Style.HOLD, "Free for one coached session a week"))
+		chips.add_child(Charts.chip(day, Style.HOLD, "Free for a session"))
 	chips.add_child(Charts.pips(int(client.def.own_sessions_per_week), int(client.def.own_sessions_per_week), Style.GREEN, "Trains alone %d times a week" % int(client.def.own_sessions_per_week)))
 	var fee: HBoxContainer = Style.ui.hbox(6)
 	fee.add_child(Charts.icon_control("coin", 22.0, Style.AMBER))
@@ -139,7 +139,7 @@ func _start_card() -> PanelContainer:
 	var values: Dictionary = {}
 	for attribute in client.attributes:
 		values[attribute] = client.attributes[attribute]
-	body.add_child(Charts.radar(game.catalog, values, client.def.requirements, 290.0, "The shape is where %s stands; the white line is what the goal needs. Green dots are needs already met." % client.def.short))
+	body.add_child(Charts.radar(game.catalog, values, client.def.requirements, 290.0, "%s now (shape) vs goal (white line). Green: met." % client.def.short))
 	var gauge: VBoxContainer = Style.ui.vbox(6)
 	gauge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	body.add_child(gauge)
@@ -149,6 +149,6 @@ func _start_card() -> PanelContainer:
 	var test: HBoxContainer = Style.ui.hbox(6)
 	test.add_child(Charts.icon_control("diamond", 18.0, Style.PAPER))
 	test.add_child(Style.ui.utility("%d%%" % int(threshold), 16))
-	test.tooltip_text = "The first mini goal needs %d%% readiness." % int(threshold)
+	test.tooltip_text = "First mini goal: %d%% readiness." % int(threshold)
 	gauge.add_child(test)
 	return stats[0]

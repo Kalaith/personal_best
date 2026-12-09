@@ -12,9 +12,9 @@ const CreditsPage = preload("res://addons/hatchery/ui/credits_page.gd")
 ## The game's own lines on the credits page, above Godot's licences.
 const CREDIT_LINES: Array[String] = [
 	"A WebHatchery game, designed, written and built by Kalaith.",
-	"The workout theme is original music composed in code for this game.",
-	"The title painting is original artwork made for this game.",
-	"Built on the WebHatchery Godot toolkit, the studio's own code. No third-party art, audio, fonts or libraries are bundled beyond the Godot Engine and the parts listed below.",
+	"Original music, composed in code.",
+	"Original title artwork.",
+	"Built on the WebHatchery Godot toolkit. No third-party assets beyond the Godot Engine and the parts below.",
 ]
 
 signal continue_requested
@@ -52,10 +52,10 @@ func _ready() -> void:
 	var heading: Label = Style.ui.heading("Personal Best", 54)
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(heading)
-	var tagline: Label = Style.ui.wrapped("You train people out of a backyard shed. Up to five of them want to run the same marathon in twelve weeks, and no two need the same coaching.", 19, Style.PAPER)
+	var tagline: Label = Style.ui.wrapped("Coach runners from a backyard shed. Twelve weeks to the marathon.", 19, Style.PAPER)
 	tagline.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(tagline)
-	var how: Label = Style.ui.wrapped("Plan each client's routine, then coach them through sessions with one sliding bar: press %s, click or A to stop the marker in the right zone. At peak moments, read their face and signal colour, then push or hold back. Pushing harder is not always right." % GameSettings.coach_key(), 15)
+	var how: Label = Style.ui.wrapped("Press %s, click or A to stop the marker. Push or hold back: harder isn't always better." % GameSettings.coach_key(), 15)
 	how.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(how)
 	var buttons: VBoxContainer = Style.ui.vbox(10)
@@ -81,7 +81,7 @@ func _ready() -> void:
 	column.add_child(_confirm)
 	if not notice.is_empty():
 		column.add_child(Style.ui.wrapped(notice, 14, Style.AMBER))
-	var note: Label = Style.ui.wrapped("Exercise effects are simplified game values. This is not medical or training advice.", 13)
+	var note: Label = Style.ui.wrapped("Simplified game values, not training advice.", 13)
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(note)
 

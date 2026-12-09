@@ -10,24 +10,24 @@ const Charts = preload("res://scripts/ui/charts.gd")
 
 ## [icon kind, colour, meaning]
 const ICONS: Array = [
-	["coin", Style.AMBER, "Money: fees, bonuses and the gym's budget"],
-	["star", Style.AMBER, "Reputation: raises fees and unlocks kit"],
-	["diamond", Style.PAPER, "Mini goal: a test at the end of weeks 4, 8 and 11"],
-	["check", Style.GREEN, "Made it, or the right call"],
-	["cross", Style.AMBER, "Missed it, or the wrong call"],
-	["up", Style.PUSH, "Pushed at a peak moment"],
-	["down", Style.HOLD, "Held back at a peak moment"],
+	["coin", Style.AMBER, "Money"],
+	["star", Style.AMBER, "Reputation: fees and kit"],
+	["diamond", Style.PAPER, "Mini goal: weeks 4, 8, 11"],
+	["check", Style.GREEN, "Made it / right call"],
+	["cross", Style.AMBER, "Missed / wrong call"],
+	["up", Style.PUSH, "Pushed"],
+	["down", Style.HOLD, "Held back"],
 	["fatigue", Style.AMBER, "Fatigue: tiredness carried between sessions"],
-	["motivation", Style.GREEN, "Motivation: how keen they are to train"],
-	["rapport", Color("9cc4e4"), "Rapport: trust in you; widens the target zones"],
-	["sun", Color("f2c14e"), "Weather: sunny, cloudy or rain (rain slows outdoor runs)"],
+	["motivation", Style.GREEN, "Motivation"],
+	["rapport", Color("9cc4e4"), "Rapport: wider target zones"],
+	["sun", Color("f2c14e"), "Weather: rain slows outdoor runs"],
 ]
 
 
 ## The header button that opens the key over `host`.
 static func button(host: Control, catalog: RefCounted) -> Button:
 	var opener: Button = Style.ui.button("? Key", Callable(), false, 15)
-	opener.tooltip_text = "What the short names, icons and colours mean"
+	opener.tooltip_text = "Key"
 	opener.pressed.connect(func() -> void: open(host, catalog, opener))
 	return opener
 

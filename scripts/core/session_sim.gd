@@ -162,11 +162,11 @@ func _resolve_check_in(position: float) -> Dictionary:
 		text = "\"%s\" %s" % [condition.answer, condition.adapt]
 	elif hit.grade == "miss":
 		mood = Balance.number("check_in.start_mood") + float(condition.mood) + Balance.number("check_in.miss_mood")
-		text = "You fumble the small talk. You start without knowing how they really are."
+		text = "No read on them today."
 		tone = "bad"
 	else:
 		mood = Balance.number("check_in.start_mood") + float(condition.mood) + Balance.number("check_in.wrong_mood")
-		text = "\"Fine, fine.\" That question didn't get at what was going on today."
+		text = "\"Fine, fine.\" Wrong question."
 		tone = "warn"
 	energy = clampf(base + change, 5.0, 100.0)
 	mood = clampf(mood, 0.0, 100.0)
@@ -228,7 +228,7 @@ func _normal_beat() -> Dictionary:
 			return result
 		"technique":
 			var fault: Dictionary = Det.pick(rng, def.faults, {})
-			var result: Dictionary = _common("spot", "Watch the rep. Stop the marker when the fault shows.")
+			var result: Dictionary = _common("spot", "Stop when the fault shows.")
 			var width: float = _width()
 			result["zones"] = [Beats.zone("fault", fault.fault, rng.randf_range(width * 0.5, 1.0 - width * 0.5), width, Balance.number("bar.perfect_width"), "e0b24a")]
 			result["fault"] = fault
@@ -237,7 +237,7 @@ func _normal_beat() -> Dictionary:
 			return result
 		"encouragement":
 			var situation: String = Encouragement.draw(rng, current_signal(), mood, last_score)
-			var result: Dictionary = _common("encouragement", def.cue + " Read how they are right now, then choose how to encourage them.")
+			var result: Dictionary = _common("encouragement", def.cue + " Read them, then pick your tone.")
 			var words: Dictionary = {"name": client.def.short}
 			var cue: String = String(Encouragement.find(catalog, situation).cue)
 			if not cue.is_empty():
@@ -247,7 +247,7 @@ func _normal_beat() -> Dictionary:
 			result["zones"] = Beats.choices(rng, catalog.lines.approaches)
 			return result
 		"effort":
-			var result: Dictionary = _common("effort", "Repeat %d of %d. Read the signal: continue, ease off or stop?" % [rec.done + 1, rec.presses])
+			var result: Dictionary = _common("effort", "Repeat %d of %d: continue, ease off or stop?" % [rec.done + 1, rec.presses])
 			result["zones"] = Beats.effort()
 			return result
 	return {}
@@ -295,10 +295,10 @@ func _graded(grade: String, good_text: String) -> Dictionary:
 
 func _resolve_pace(position: float) -> Dictionary:
 	var hit: Dictionary = Beats.hit(beat.zones, position)
-	var outcome: Dictionary = _graded(hit.grade, "Right on the effort they should hold.")
+	var outcome: Dictionary = _graded(hit.grade, "Right on the effort.")
 	if hit.grade == "miss":
 		var centre: float = (float(beat.zones[0].from) + float(beat.zones[0].to)) * 0.5
-		outcome.text = "Off the mark: that cue would have them running too %s." % ("hard" if position > centre else "easy")
+		outcome.text = "Off: too %s." % ("hard" if position > centre else "easy")
 	record().knowledge_hits += outcome.score
 	_after_press(outcome.score)
 	return outcome
@@ -360,21 +360,21 @@ func _resolve_encouragement(position: float) -> Dictionary:
 		_change_rapport(Balance.number("encouragement.right_rapport"))
 		motivation_change += Balance.number("encouragement.right_motivation")
 		if not steady:
-			_lesson("worked", 3.0, "When %s was %s, %s encouragement was right." % [words.name, words.state, words.best])
+			_lesson("worked", 3.0, "%s was %s: %s was right." % [words.name, words.state, words.best])
 	elif hit.grade == "miss":
-		outcome = {"grade": "miss", "score": 0.0, "text": "You said nothing useful. They plod on alone.", "tone": "bad"}
+		outcome = {"grade": "miss", "score": 0.0, "text": "Nothing useful said.", "tone": "bad"}
 	elif hit.zone_id == usual:
 		var text: String = String(catalog.lines.encouragement_usual).format(words)
 		outcome = {"grade": "usual", "score": Beats.grade_score(hit.grade) * Balance.number("encouragement.usual_score"), "text": text, "tone": "warn"}
-		_lesson("change", 3.0, "When %s is %s, try %s encouragement, not their usual." % [words.name, words.state, words.best])
+		_lesson("change", 3.0, "%s is %s: try %s, not their usual." % [words.name, words.state, words.best])
 	else:
 		var text: String = String(catalog.lines.approach_wrong[personality]).format(words) if steady else String(situation.wrong).format(words)
 		outcome = {"grade": "wrong", "score": Balance.number("bar.score_wrong_choice"), "text": text, "tone": "warn"}
 		_change_rapport(Balance.number("encouragement.wrong_rapport"))
 		if steady:
-			_lesson("change", 2.0, "When %s is settled, use their usual %s encouragement." % [words.name, words.usual.to_lower()])
+			_lesson("change", 2.0, "%s is settled: use their usual %s." % [words.name, words.usual.to_lower()])
 		else:
-			_lesson("change", 3.0, "When %s is %s, %s encouragement helps most." % [words.name, words.state, words.best])
+			_lesson("change", 3.0, "%s is %s: %s helps most." % [words.name, words.state, words.best])
 	_after_press(outcome.score)
 	return outcome
 
@@ -393,21 +393,21 @@ func _resolve_effort(position: float) -> Dictionary:
 	var tone: String = "bad"
 	var text: String
 	if hit.grade == "miss":
-		text = "No decision. They carried on without a plan."
+		text = "No call made."
 	elif hit.zone_id == best:
 		score = Beats.grade_score(hit.grade)
 		tone = "good"
-		text = {"continue": "Another repeat, and they had it in them.", "ease": "Easing off kept this repeat useful without digging a hole.", "stop": "Stopping there protected them. Smart."}[best]
+		text = {"continue": "They had another in them.", "ease": "Easing off kept it useful.", "stop": "Stopping protected them."}[best]
 	elif hit.zone_id == near:
 		score = 0.4
 		tone = "warn"
-		text = "Not quite. %s was the better call for a %s signal." % [{"continue": "Continuing", "ease": "Easing off", "stop": "Stopping"}[best], colour]
+		text = "%s was better on %s." % [{"continue": "Continuing", "ease": "Easing off", "stop": "Stopping"}[best], colour]
 	else:
-		text = "Wrong call for a %s signal: %s was right." % [colour, {"continue": "continuing", "ease": "easing off", "stop": "stopping"}[best]]
+		text = "Wrong on %s: %s was right." % [colour, {"continue": "continuing", "ease": "easing off", "stop": "stopping"}[best]]
 	if colour == "red" and hit.zone_id == "continue":
 		extra_fatigue += Balance.number("peaks.effort_red_continue_fatigue")
 		text += " That added fatigue."
-		_lesson("change", 6.0, "On red, stop the repeats: continuing only added fatigue.")
+		_lesson("change", 6.0, "On red, stop: continuing added fatigue.")
 	# Judging each repeat is pacing judgment too: it teaches Pacing Knowledge.
 	record().knowledge_hits += score
 	if hit.zone_id == "stop":
@@ -438,7 +438,7 @@ func _stop_exercise(score: float, right: bool) -> String:
 	if right:
 		_lesson("worked", 5.0, "Stopping on red protected %s." % name)
 	else:
-		_lesson("change", 4.0, "Save Stop for red: %s had more to give." % name)
+		_lesson("change", 4.0, "Save Stop for red: %s had more." % name)
 	_next_exercise()
 	var skipped: String = "" if left <= 0 else (" The last repeat is off." if left == 1 else " The last %d repeats are off." % left)
 	if not right and left > 0:

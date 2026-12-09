@@ -35,7 +35,7 @@ func _ready() -> void:
 		header.add_child(Style.ui.heading("End of week %d" % summary.week, 32))
 	header.add_child(Style.ui.spacer())
 	header.add_child(KeyPanel.button(self, game.catalog))
-	header.add_child(Charts.weather_icon(String(summary.weather).to_lower().replace("heavy ", ""), 36.0, "The rest of the week: %s" % String(summary.weather).to_lower()))
+	header.add_child(Charts.weather_icon(String(summary.weather).to_lower().replace("heavy ", ""), 36.0, "Rest of week: %s" % String(summary.weather).to_lower()))
 	# Up to two clients sit side by side; more go three to a row and scroll.
 	compact = summary.clients.size() > 2
 	var holder: VBoxContainer = column
@@ -97,7 +97,7 @@ func _test_card(result: Dictionary) -> PanelContainer:
 	var body: HBoxContainer = Style.ui.hbox(18)
 	inner.add_child(body)
 	var passed: bool = bool(result.passed)
-	body.add_child(Charts.ring(result.readiness, result.threshold, 90.0 if compact else 118.0, "%d%%" % int(round(result.readiness)), "Readiness %d%% against the %d%% needed" % [int(round(result.readiness)), int(result.threshold)]))
+	body.add_child(Charts.ring(result.readiness, result.threshold, 90.0 if compact else 118.0, "%d%%" % int(round(result.readiness)), "Readiness %d%% of %d%% needed" % [int(round(result.readiness)), int(result.threshold)]))
 	var verdict: VBoxContainer = Style.ui.vbox(6)
 	verdict.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	body.add_child(verdict)
@@ -111,7 +111,7 @@ func _test_card(result: Dictionary) -> PanelContainer:
 		bonus.add_child(Style.ui.utility("%d" % int(result.bonus), 18, Style.GREEN))
 		bonus.add_child(Charts.icon_control("star", 24.0, Style.AMBER))
 		bonus.add_child(Style.ui.utility("+1", 18, Style.GREEN))
-		bonus.tooltip_text = "Bonus $%d and +1 reputation point" % int(result.bonus)
+		bonus.tooltip_text = "Bonus $%d, +1 reputation" % int(result.bonus)
 		bonus.mouse_filter = Control.MOUSE_FILTER_PASS
 		verdict.add_child(bonus)
 	var lagging: HFlowContainer = HFlowContainer.new()
@@ -136,9 +136,9 @@ func _week_card(entry: Dictionary) -> PanelContainer:
 	top.add_child(Style.ui.spacer())
 	if entry.own_sessions > 0:
 		var share: int = int(round(entry.motivation_factor * 100.0))
-		var alone: String = "Trained alone %d times from their routine at half value" % entry.own_sessions
+		var alone: String = "Trained alone %d× at half value" % entry.own_sessions
 		if share < 100:
-			alone += ", and only %d%% of that with motivation this low" % share
+			alone += ", %d%% of that (low motivation)" % share
 		top.add_child(Charts.pips(int(entry.own_sessions), int(entry.own_sessions), Style.GREEN if share >= 100 else Style.AMBER, alone))
 	var body: HBoxContainer = Style.ui.hbox(16)
 	inner.add_child(body)
@@ -175,6 +175,6 @@ func _flags(inner: VBoxContainer, entry: Dictionary) -> void:
 	if entry.sat_out:
 		inner.add_child(Style.ui.label("Resting an injury", 15, Style.AMBER))
 	elif entry.skipped:
-		inner.add_child(Style.ui.label("No coached session: motivation dipped", 15, Style.AMBER))
+		inner.add_child(Style.ui.label("Skipped: motivation dipped", 15, Style.AMBER))
 	if entry.injured_next_week:
 		inner.add_child(Style.ui.label("× Out next week", 15, Style.RED))

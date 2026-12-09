@@ -88,7 +88,7 @@ func _rebuild() -> void:
 	var why: String = RosterRules.problem(game, selected)
 	_problem.text = why
 	_start.disabled = not why.is_empty()
-	_start.tooltip_text = why if not why.is_empty() else "Meet them one by one, then plan week 1"
+	_start.tooltip_text = why if not why.is_empty() else "Meet them, then plan week 1"
 	if focus_target != null:
 		focus_target.grab_focus.call_deferred()
 
@@ -119,8 +119,8 @@ func _card(entry: Dictionary) -> Array:
 	var chips: HBoxContainer = Style.ui.hbox(6)
 	inner.add_child(chips)
 	var personality: Dictionary = game.catalog.personalities[entry.personality]
-	chips.add_child(Charts.chip(personality.name, Style.ACCENT, "Responds best to %s encouragement. %s" % [personality.approach, personality.about]))
-	chips.add_child(Charts.chip({"none": "New", "some": "Casual", "experienced": "Runner"}[entry.experience], Style.HOLD, {"none": "Has never run regularly", "some": "Runs now and then", "experienced": "A trained runner"}[entry.experience]))
+	chips.add_child(Charts.chip(personality.name, Style.ACCENT, "Best with %s encouragement. %s" % [personality.approach, personality.about]))
+	chips.add_child(Charts.chip({"none": "New", "some": "Casual", "experienced": "Runner"}[entry.experience], Style.HOLD, {"none": "Never run", "some": "Runs now and then", "experienced": "Trained runner"}[entry.experience]))
 	var life: Label = Style.ui.wrapped(String(entry.life), 13, Style.MUTED)
 	life.tooltip_text = String(entry.intake)
 	inner.add_child(life)

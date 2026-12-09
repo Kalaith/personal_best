@@ -69,7 +69,7 @@ func _header() -> HBoxContainer:
 	var weather: Dictionary = game.weather_kind()
 	var forecast: String = "Forecast: %s" % weather.name
 	if weather.bad:
-		forecast += " (outdoor runs lose value%s)" % (", but the treadmill covers it" if game.has_effect("weatherproof_runs") else "")
+		forecast += " (outdoor runs weaker%s)" % (", treadmill covers it" if game.has_effect("weatherproof_runs") else "")
 	row.add_child(Charts.weather_icon(game.weather, 34.0, forecast))
 	row.add_child(Widgets.resource_value("Budget", "$%d" % game.cash, Style.GREEN))
 	var per_level: int = Balance.integer("income.rep_points_per_level")
@@ -77,7 +77,7 @@ func _header() -> HBoxContainer:
 	rep.add_child(Style.ui.label("Reputation", 14, Style.MUTED))
 	rep.add_child(Style.ui.utility("%d" % game.reputation(), 22))
 	rep.add_child(Charts.pips(game.rep_points % per_level, per_level, Style.AMBER))
-	rep.tooltip_text = "Reputation %d. Passing a mini goal earns 1 point; a client reaching their marathon goal earns %d. Every %d points is a reputation level." % [game.reputation(), Balance.integer("income.rep_points_major"), per_level]
+	rep.tooltip_text = "Reputation %d. Mini goal +1, marathon goal +%d; a level every %d." % [game.reputation(), Balance.integer("income.rep_points_major"), per_level]
 	rep.mouse_filter = Control.MOUSE_FILTER_PASS
 	row.add_child(rep)
 	return row
@@ -105,8 +105,8 @@ func _client_card(state: RefCounted) -> PanelContainer:
 	if game.week >= Balance.integer("event.projection_from_week"):
 		gauges.add_child(_projection(state))
 	gauges.add_child(Charts.meter("fatigue", state.fatigue, Style.RED if state.fatigue >= 50.0 else Style.AMBER, "Fatigue %d: carried into the next session (lower energy, less progress)." % int(round(state.fatigue)), meter_width))
-	gauges.add_child(Charts.meter("motivation", state.motivation, Style.GREEN, "Motivation %d: how much they get from training alone." % int(round(state.motivation)), meter_width))
-	gauges.add_child(Charts.meter("rapport", state.rapport, Color("9cc4e4"), "Rapport %d: widens the target zones in sessions." % int(round(state.rapport)), meter_width))
+	gauges.add_child(Charts.meter("motivation", state.motivation, Style.GREEN, "Motivation %d: value of solo training." % int(round(state.motivation)), meter_width))
+	gauges.add_child(Charts.meter("rapport", state.rapport, Color("9cc4e4"), "Rapport %d: wider target zones." % int(round(state.rapport)), meter_width))
 	if not compact:
 		column.add_child(Widgets.section_label("Training routine"))
 	for entry in state.routine:
@@ -150,18 +150,18 @@ func _projection(state: RefCounted) -> HBoxContainer:
 	var projection: Dictionary = Readiness.projection(state)
 	var verdicts: Dictionary = {
 		"on_track": ["check", "On track for the goal.", Style.GREEN],
-		"in_reach": ["diamond", "The goal is in reach on a good day.", Style.AMBER],
-		"not_yet": ["cross", "Not yet on goal pace.", Style.RED],
+		"in_reach": ["diamond", "In reach on a good day.", Style.AMBER],
+		"not_yet": ["cross", "Not on goal pace yet.", Style.RED],
 		"withdraw": ["cross", "Not ready to finish yet.", Style.RED],
 	}
 	var verdict: Array = verdicts[projection.verdict]
-	var tired: String = " Fatigue %d is costing time; a taper wins it back." % int(round(state.fatigue)) if state.fatigue >= 30.0 else ""
+	var tired: String = " Fatigue %d costs time." % int(round(state.fatigue)) if state.fatigue >= 30.0 else ""
 	if projection.niggle:
-		tired += " Still injured: that costs %d%% readiness until it heals." % int(round(Readiness.NIGGLE_PENALTY * 100.0))
+		tired += " Injured: −%d%% readiness." % int(round(Readiness.NIGGLE_PENALTY * 100.0))
 	var row: HBoxContainer = Style.ui.hbox(8)
 	row.add_child(Charts.icon_control(verdict[0], 24.0, verdict[2]))
 	row.add_child(Style.ui.utility("%s–%s" % [Readiness.format_minutes(projection.low), Readiness.format_minutes(projection.high)], 18, verdict[2]))
-	row.tooltip_text = "Race today: %s to %s. %s%s Today's readiness and fatigue turned into a finishing time, with race-day luck either way." % [Readiness.format_minutes(projection.low), Readiness.format_minutes(projection.high), verdict[1], tired]
+	row.tooltip_text = "Race today: %s to %s. %s%s" % [Readiness.format_minutes(projection.low), Readiness.format_minutes(projection.high), verdict[1], tired]
 	row.mouse_filter = Control.MOUSE_FILTER_PASS
 	return row
 
@@ -178,7 +178,7 @@ func _booking(state: RefCounted) -> VBoxContainer:
 	summary.add_child(Style.ui.label(("$%d" if compact else "$%d / session") % game.session_fee(state), 14, Style.MUTED))
 	column.add_child(summary)
 	var row: HBoxContainer = Style.ui.hbox(3 if compact else 6)
-	row.tooltip_text = "Book this week's coached session. Skipping a week costs motivation."
+	row.tooltip_text = "Book a session. Skipping costs motivation."
 	row.mouse_filter = Control.MOUSE_FILTER_PASS
 	column.add_child(row)
 	for day in Balance.list("campaign.days"):

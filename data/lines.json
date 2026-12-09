@@ -7,41 +7,41 @@
 		{"id": "ready", "label": "Ready to go?"}
 	],
 	"check_in_states": [
-		{"id": "fresh", "question": "ready", "energy": 5, "mood": 10, "hint": "{name} is bouncing on their toes at the door.", "answer": "Honestly? I feel brilliant today.", "adapt": "You keep the warm-up short and let them get stuck in."},
-		{"id": "poor_sleep", "question": "sleep", "energy": -15, "mood": -5, "hint": "{name} yawns twice before taking off their coat.", "answer": "Barely slept. Maybe four hours.", "adapt": "You add a longer, gentler warm-up to wake them up."},
-		{"id": "sore_legs", "question": "legs", "energy": -15, "mood": 0, "hint": "{name} walks in a little stiffly, rubbing a calf.", "answer": "Calves are tight from the weekend.", "adapt": "You add some mobility first so the soreness eases."},
-		{"id": "stressed", "question": "week", "energy": -8, "mood": -15, "hint": "{name} keeps checking their phone, jaw tight.", "answer": "Rough week. Can't switch off.", "adapt": "You talk it through for a minute; their shoulders drop."}
+		{"id": "fresh", "question": "ready", "energy": 5, "mood": 10, "hint": "{name} is bouncing on their toes at the door.", "answer": "Honestly? I feel brilliant today.", "adapt": "Short warm-up, straight in."},
+		{"id": "poor_sleep", "question": "sleep", "energy": -15, "mood": -5, "hint": "{name} yawns twice before taking off their coat.", "answer": "Barely slept. Maybe four hours.", "adapt": "Longer, gentler warm-up."},
+		{"id": "sore_legs", "question": "legs", "energy": -15, "mood": 0, "hint": "{name} walks in a little stiffly, rubbing a calf.", "answer": "Calves are tight from the weekend.", "adapt": "Mobility first to ease it."},
+		{"id": "stressed", "question": "week", "energy": -8, "mood": -15, "hint": "{name} keeps checking their phone, jaw tight.", "answer": "Rough week. Can't switch off.", "adapt": "A minute's chat; they relax."}
 	],
 	"approaches": [
-		{"id": "calm", "name": "Calm", "line": "Nice and steady. You're doing exactly what you need to.", "color": "6fa8c9"},
+		{"id": "calm", "name": "Calm", "line": "Nice and steady. Exactly right.", "color": "6fa8c9"},
 		{"id": "upbeat", "name": "Upbeat", "line": "Yes! Look at you go! Big energy!", "color": "e8b44c"},
-		{"id": "competitive", "name": "Competitive", "line": "Last week's you is right behind. Don't let him catch you.", "color": "d9643a"},
-		{"id": "informative", "name": "Informative", "line": "This is the bit that builds your aerobic engine. Hold it here.", "color": "8fb36a"}
+		{"id": "competitive", "name": "Competitive", "line": "Last week's you is right behind.", "color": "d9643a"},
+		{"id": "informative", "name": "Informative", "line": "This builds your engine. Hold it.", "color": "8fb36a"}
 	],
 	"approach_right": {
 		"competitive": "{name} grins and digs in. \"Not a chance.\"",
-		"anxious": "{name}'s shoulders drop. A long breath out, and on they go.",
+		"anxious": "{name} breathes out and settles.",
 		"social": "They laugh and pick up the rhythm.",
-		"analytical": "They nod. Knowing why makes it easier."
+		"analytical": "They nod. Knowing why helps."
 	},
 	"approach_wrong": {
-		"competitive": "{name} rolls their eyes. Gentle talk is boring.",
-		"anxious": "{name} tenses up. Pressure feels like failing.",
+		"competitive": "{name} rolls their eyes.",
+		"anxious": "{name} tenses up.",
 		"social": "They go quiet. The mood dips.",
-		"analytical": "They frown. That didn't tell them anything."
+		"analytical": "They frown. That told them nothing."
 	},
 	"encouragement_situations": [
 		{"id": "steady", "state": "settled", "approach": "", "cue": ""},
-		{"id": "exhausted", "state": "exhausted", "approach": "calm", "cue": "{name} is labouring now: head down, every stride an effort.", "right": "{name} settles into your calm voice and keeps moving. Pressure would have broken them.", "wrong": "{name} has nothing left for that. They slow to a walk for a few steps."},
-		{"id": "frustrated", "state": "frustrated", "approach": "informative", "cue": "{name} shakes their head and mutters about that last bit.", "right": "Hearing what the work is doing turns {name}'s frustration into focus.", "wrong": "{name} is frustrated, and that didn't touch it. They stay tense."},
-		{"id": "confident", "state": "flying", "approach": "competitive", "overrides": {"anxious": "upbeat"}, "cue": "{name} is flying: grinning, light on their feet, looking for more.", "right": "{name} rides the moment and lifts the effort.", "wrong": "{name} was ready for more, and that took the shine off it."}
+		{"id": "exhausted", "state": "exhausted", "approach": "calm", "cue": "{name} is labouring, head down.", "right": "{name} settles and keeps moving.", "wrong": "{name} has nothing left. They walk."},
+		{"id": "frustrated", "state": "frustrated", "approach": "informative", "cue": "{name} shakes their head, muttering.", "right": "Knowing why turns {name}'s frustration to focus.", "wrong": "{name} stays frustrated."},
+		{"id": "confident", "state": "flying", "approach": "competitive", "overrides": {"anxious": "upbeat"}, "cue": "{name} is flying, grinning.", "right": "{name} lifts the effort.", "wrong": "{name} wanted more. Shine gone."}
 	],
-	"encouragement_usual": "{usual} is {name}'s usual, so it half works. But {name} is {state} right now: {best} would have helped more.",
+	"encouragement_usual": "{usual} half works. {name} is {state}: {best} was better.",
 	"minigame_advice": {
-		"pace": "In {exercise}, wait for the marker to reach the green band: it is the effort they should hold, not a guess.",
-		"technique": "In {exercise}, watch for the fault to flash up before pressing, then pick the cue that fixes that fault.",
-		"encouragement": "In {exercise}, read the cue line before choosing: how {name} looks right now matters as much as their personality.",
-		"effort": "In {exercise}, decide from the signal colour: continue on green, stop on red, and on amber follow the block rule."
+		"pace": "{exercise}: wait for the green band.",
+		"technique": "{exercise}: wait for the fault, then fix it.",
+		"encouragement": "{exercise}: read how {name} looks before choosing.",
+		"effort": "{exercise}: continue on green, stop on red, amber by block."
 	},
 	"signals": {
 		"green": {"name": "Fresh", "cues": ["Steady breathing, good form, smiling.", "Light on their feet and chatting.", "Relaxed shoulders, easy rhythm."]},
@@ -49,22 +49,22 @@
 		"red": {"name": "Overreaching", "cues": ["Form breaking down, grimacing, slowing.", "Gasping, shoulders hunched, stumbling a little.", "Wincing on each stride, arms flailing."]}
 	},
 	"peak_feedback": {
-		"green_push": "They were fresh, so pushing was right: extra work, well spent.",
-		"green_hold": "They were fresh. Holding back wasted a good chance to train.",
-		"amber_push_right": "Working hard in a {block} block is the point. Pushing paid off.",
-		"amber_push_wrong": "In a {block} block, amber means bank the work. Pushing just piled on fatigue.",
-		"amber_hold_right": "In a {block} block, amber is enough. Holding back kept fatigue down.",
-		"amber_hold_wrong": "In a {block} block amber is where gains are made. Holding back cost progress.",
-		"red_hold": "They were overreaching. Holding back was the right call.",
-		"red_push": "They were already overreaching. Pushing risked injury and added a lot of fatigue.",
-		"missed": "No clear call at the key moment. The chance passed."
+		"green_push": "Fresh: pushing was right.",
+		"green_hold": "Fresh: holding back wasted it.",
+		"amber_push_right": "{block} block: pushing paid off.",
+		"amber_push_wrong": "{block} block: pushing on amber added fatigue.",
+		"amber_hold_right": "{block} block: holding back was right.",
+		"amber_hold_wrong": "{block} block: holding back on amber cost progress.",
+		"red_hold": "Overreaching: holding back was right.",
+		"red_push": "Overreaching: pushing risked injury.",
+		"missed": "No call. The chance passed."
 	},
 	"moments": {
 		"endurance": {"weak": "Hit the wall at {km} km and walked long stretches.", "strong": "Still running smoothly at {km} km while others walked."},
 		"pace": {"weak": "Couldn't hold goal pace after halfway.", "strong": "Held goal pace comfortably through halfway."},
-		"strength": {"weak": "Form fell apart over the last 10 km; calves cramped at {km} km.", "strong": "Strong legs held good form right to the finish."},
+		"strength": {"weak": "Form fell apart; calves cramped at {km} km.", "strong": "Strong legs held good form right to the finish."},
 		"recovery": {"weak": "Started the race with heavy legs from training.", "strong": "Arrived at the start line fresh and rested."},
-		"knowledge": {"weak": "Went out far too fast in the first 5 km and paid for it.", "strong": "Ran even splits, exactly as planned."}
+		"knowledge": {"weak": "Went out too fast and paid for it.", "strong": "Ran even splits, exactly as planned."}
 	},
 	"guidance": {
 		"endurance": "Endurance lags: more easy and long runs.",
@@ -74,26 +74,26 @@
 		"knowledge": "Pacing Knowledge lags: nail the pace coaching."
 	},
 	"blocks": {
-		"base": "Build the base: mostly easy and long running, plus strength. Nothing heroic yet; at an amber signal, hold back.",
-		"build": "Add quality: tempo runs and intervals raise Pace. Amber is where the gains are; push through it.",
-		"peak": "The hardest weeks: the longest runs and race-pace work. Push at amber, but red still means hold back.",
-		"taper": "Race week. Cut the load so they arrive fresh; fatigue on race morning costs readiness. Hold back at amber."
+		"base": "Easy and long runs, plus strength. Hold back at amber.",
+		"build": "Tempo and intervals for Pace. Push at amber.",
+		"peak": "Hardest weeks: longest runs, race pace. Push at amber.",
+		"taper": "Cut the load to arrive fresh. Hold back at amber."
 	},
 	"advice": {
-		"no_hard": "{exercise} on Hard stops being what it is for. Use Easy or Moderate.",
-		"beginner_no_hard": "{name} is new to training. {exercise} on Hard risks injury.",
-		"taper_no_hard": "The taper is for arriving fresh. A Hard {exercise} undoes it.",
-		"base_caution_new": "{name} has no running base yet. Intervals in the Base block are too much, too soon.",
-		"base_caution": "Intervals this early help less than building the base first.",
-		"kg_heavy": "{kg} kg is too heavy for {name} right now (about {fit} kg suits). Form will break down.",
-		"kg_light": "{kg} kg is light for {name}. It will work, but gently.",
-		"weakness": "{exercise} targets {attribute}, one of {name}'s weakest areas.",
-		"met": "{name} already has the {attribute} the goal needs. {exercise} will do little.",
+		"no_hard": "{exercise} on Hard misses the point. Go easier.",
+		"beginner_no_hard": "{name} is new: Hard {exercise} risks injury.",
+		"taper_no_hard": "Hard {exercise} undoes the taper.",
+		"base_caution_new": "{name} has no base yet: intervals are too soon.",
+		"base_caution": "Intervals help little this early.",
+		"kg_heavy": "{kg} kg is too heavy for {name} (try {fit} kg).",
+		"kg_light": "{kg} kg is light for {name}.",
+		"weakness": "{exercise} targets {attribute}, a weak spot.",
+		"met": "{attribute} already met: {exercise} does little.",
 		"goal_fit_low": "{exercise} matters less for a {target} goal.",
 		"goal_fit_high": "{exercise} suits a {target} goal well.",
-		"weather": "Rain is forecast; outdoor runs will be cut short without a treadmill.",
-		"road_intervals": "Intervals on the road loop are imprecise (80% value). A track membership fixes this.",
-		"no_long_run": "No long run in the plan. It's the most marathon-specific session there is.",
-		"too_tiring": "This plan adds about {fatigue} fatigue per session. {name} may arrive tired next time."
+		"weather": "Rain forecast: outdoor runs cut short.",
+		"road_intervals": "Road intervals: 80% value. A track fixes it.",
+		"no_long_run": "No long run: the key marathon session.",
+		"too_tiring": "+{fatigue} fatigue a session: {name} may arrive tired."
 	}
 }

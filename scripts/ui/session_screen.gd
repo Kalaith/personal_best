@@ -31,15 +31,15 @@ const MINIGAME_NAMES: Dictionary = {
 ## One line for the short card, when an exercise has no cue of its own.
 const MINIGAME_SHORT: Dictionary = {
 	"pace": "Stop the marker in the green zone.",
-	"technique": "Stop on the form fault when it flashes up, then pick the cue that fixes it.",
-	"encouragement": "Read the cue line, then pick how to encourage them.",
+	"technique": "Stop on the fault, then pick the fix.",
+	"encouragement": "Read them, then pick your tone.",
 	"effort": "Each repeat: Stop, Ease off or Continue.",
 }
 const MINIGAME_HOWTO: Dictionary = {
-	"pace": "The bar is an effort scale from Easy to Hard. Stop the marker in the green zone: the effort they should hold right now.",
-	"technique": "Watch the rep. When the form fault flashes up on the bar, stop the marker inside it, then choose the cue that fixes it.",
-	"encouragement": "Each zone is a way of encouraging them. Their personality says what usually works, but read the cue line first: someone exhausted, frustrated or flying may need something else.",
-	"effort": "Every repeat is a call: Stop, Ease off or Continue. Read their signal colour, face and body language first. Stop ends the repeats there and lets them recover: right on red, wasted on green.",
+	"pace": "Easy to Hard. Stop in the green zone.",
+	"technique": "When the fault flashes up, stop inside it, then pick the fix.",
+	"encouragement": "Each zone is a tone. Their usual works when settled; exhausted, frustrated or flying may need another.",
+	"effort": "Each repeat: Stop, Ease off or Continue. Stop on red, not green.",
 }
 
 var game: RefCounted
@@ -148,7 +148,7 @@ func _side_panel() -> PanelContainer:
 	energy_row.visible = heart
 	column.add_child(energy_row)
 	if not heart:
-		column.add_child(Style.ui.wrapped("A heart-rate monitor would show their exact energy.", 12))
+		column.add_child(Style.ui.wrapped("A heart-rate monitor shows exact energy.", 12))
 	_cue = Style.ui.wrapped("", 15, Style.PAPER)
 	column.add_child(_cue)
 	return panel
@@ -221,9 +221,8 @@ func _amber_card(beat: Dictionary) -> bool:
 	else:
 		call = "continue" if block.push_on_amber else "ease off"
 	_show_card("Amber: it depends on the block", [
-		"%s is working hard but still has something left. Amber is the one signal without a fixed answer." % sim.client.def.short,
-		"In the %s block, %s at amber. Green is always push, red is always hold back." % [block.name, call],
-		"The rule for this block stays up in the top right of every session.",
+		"%s block: %s at amber." % [block.name, call],
+		"Green: push. Red: hold back. The rule stays top right.",
 	])
 	return true
 
@@ -241,11 +240,11 @@ func _show_current() -> void:
 		_set_activity()
 		if beat.kind == "check_in":
 			var arrives: String = "%s arrives for their session." % sim.client.def.short
-			_show_exercise_card("card_check_in", "Check-in", [arrives, "Read how they walk in, then ask the question that fits. The right question tells you how they really are, so you can adapt the session."], arrives + " Read how they walk in.")
+			_show_exercise_card("card_check_in", "Check-in", [arrives, "Read how they walk in, then ask the right question."], arrives + " Read how they walk in.")
 		else:
 			var rec: Dictionary = sim.record()
 			var title: String = "%d/%d  %s  ·  %s" % [beat.exercise, beat.exercises, rec.def.name, MINIGAME_NAMES[rec.def.minigame]]
-			_show_exercise_card("card_" + String(rec.def.id), title, [rec.def.why, MINIGAME_HOWTO[rec.def.minigame], "Peak moments: push (orange, right) or hold back (blue, left). Green: push. Red: hold back. Amber: it depends on the block."], String(rec.def.get("cue", MINIGAME_SHORT[rec.def.minigame])))
+			_show_exercise_card("card_" + String(rec.def.id), title, [rec.def.why, MINIGAME_HOWTO[rec.def.minigame], "Peak moments: green push, red hold back, amber depends on the block."], String(rec.def.get("cue", MINIGAME_SHORT[rec.def.minigame])))
 		return
 	if _amber_card(beat):
 		return

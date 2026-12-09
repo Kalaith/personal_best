@@ -25,7 +25,7 @@ static func run(game: RefCounted, state: RefCounted) -> Dictionary:
 	var achieved: bool = finished and minutes <= goal
 	var moments: Array = _moments(state, rng, catalog, withdrew)
 	if niggle:
-		moments.push_front("Started with a niggle from a training injury and nursed it all the way.")
+		moments.push_front("Ran on a training niggle.")
 	var bonus: int = 0
 	var rep_change: int = 0
 	if achieved:
@@ -90,19 +90,19 @@ static func _moments(state: RefCounted, rng: RandomNumberGenerator, catalog: Ref
 	var best: String = order.back()
 	result.append(String(catalog.lines.moments[best].strong).format({"km": rng.randi_range(30, 38)}))
 	if withdrew:
-		result.append("Stepped off the course; the body had nothing left.")
+		result.append("Stepped off the course: nothing left.")
 	return result
 
 
 static func _explain(state: RefCounted, readiness: float, race_ready: float, spread: float, niggle: bool) -> Array:
 	var lines: Array = []
-	lines.append("Readiness for the goal on race morning: %d%%. Around 90%% puts the goal time in reach; 100%% makes it likely." % int(round(readiness)))
+	lines.append("Race-morning readiness: %d%% (90%% in reach, 100%% likely)." % int(round(readiness)))
 	if race_ready < readiness - 0.5:
-		var why: String = "a training injury" if niggle else "fatigue carried into race day (%d)" % int(round(state.fatigue))
-		lines.append("Start-line readiness dropped to %d%% because of %s. A proper taper protects this." % [int(round(race_ready)), why])
+		var why: String = "a training injury" if niggle else "fatigue (%d)" % int(round(state.fatigue))
+		lines.append("Start-line readiness fell to %d%%: %s." % [int(round(race_ready)), why])
 	else:
 		lines.append("Arrived fresh: the taper did its job.")
-	lines.append("Race-day luck could swing the time by ±%.0f%%. Better Pacing Knowledge narrows this (±2%% at best)." % (spread * 100.0))
+	lines.append("Race-day luck: ±%.0f%%. Pacing Knowledge narrows it." % (spread * 100.0))
 	return lines
 
 

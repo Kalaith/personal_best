@@ -60,7 +60,7 @@ static func readiness_bar(value: float, threshold: float, width: float) -> HBoxC
 	row.add_child(bar)
 	var text: String = "%d%%" % int(round(value))
 	if threshold > 0.0:
-		text += "  (next test needs %d%%)" % int(threshold)
+		text += "  (next: %d%%)" % int(threshold)
 	row.add_child(Style.ui.utility(text, 15, Style.GREEN if threshold > 0.0 and value >= threshold else Style.PAPER))
 	return row
 
@@ -125,16 +125,16 @@ static func readiness_ring(value: float, threshold: float, diameter: float, ghos
 	var parts: PackedStringArray = []
 	for attribute in Catalog.ATTRIBUTES:
 		parts.append("%d%% %s" % [int(round(float(weights[attribute]) * 100.0)), attribute.capitalize()])
-	var tip: String = "Readiness: each attribute counts up to the goal line (%s)." % ", ".join(parts)
+	var tip: String = "Readiness: attributes up to the goal line (%s)." % ", ".join(parts)
 	return Charts.ring(value, threshold, diameter, "%d%%" % int(round(value)), tip, ghost)
 
 
 ## Fatigue, motivation and rapport as icon meters with no numbers.
 static func condition_icons(state: RefCounted, width: float = 90.0) -> HBoxContainer:
 	var row: HBoxContainer = Style.ui.hbox(14)
-	row.add_child(Charts.meter("fatigue", state.fatigue, Style.RED if state.fatigue >= 50.0 else Style.AMBER, "Fatigue %d: carried into the next session (lower energy, less progress)." % int(round(state.fatigue)), width))
-	row.add_child(Charts.meter("motivation", state.motivation, Style.GREEN, "Motivation %d: how much they get from training alone." % int(round(state.motivation)), width))
-	row.add_child(Charts.meter("rapport", state.rapport, Color("9cc4e4"), "Rapport %d: widens the target zones in sessions." % int(round(state.rapport)), width))
+	row.add_child(Charts.meter("fatigue", state.fatigue, Style.RED if state.fatigue >= 50.0 else Style.AMBER, "Fatigue %d: less energy and progress next session." % int(round(state.fatigue)), width))
+	row.add_child(Charts.meter("motivation", state.motivation, Style.GREEN, "Motivation %d: value of solo training." % int(round(state.motivation)), width))
+	row.add_child(Charts.meter("rapport", state.rapport, Color("9cc4e4"), "Rapport %d: wider target zones." % int(round(state.rapport)), width))
 	return row
 
 

@@ -24,11 +24,11 @@ static func pick(sim: RefCounted, exercises: Array, fatigue_modifier: float) -> 
 		elif score < 0.5 and lines.minigame_advice.has(minigame):
 			candidates.append({"kind": "change", "priority": 2.5, "text": String(lines.minigame_advice[minigame]).format({"exercise": String(exercise.name).to_lower(), "name": name})})
 	if fatigue_modifier < 0.85:
-		candidates.append({"kind": "change", "priority": 3.5, "text": "%s arrived tired: everything counted for %d%%. Rest or foam rolling." % [name, int(round(fatigue_modifier * 100.0))]})
+		candidates.append({"kind": "change", "priority": 3.5, "text": "%s arrived tired: %d%% value. Rest or foam roll." % [name, int(round(fatigue_modifier * 100.0))]})
 	var worked: String = _best(candidates, "worked")
 	var change: String = _best(candidates, "change")
 	if worked.is_empty():
-		worked = "Every right call builds rapport and widens the targets."
+		worked = "Right calls build rapport."
 	if change.is_empty():
 		change = "All good. Next: " + String(lines.guidance[Readiness.weakest(sim.client)[0]])
 	return {"worked": worked, "change": change}

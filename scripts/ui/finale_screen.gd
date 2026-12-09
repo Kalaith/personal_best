@@ -46,7 +46,7 @@ func _ready() -> void:
 	var rep: HBoxContainer = Style.ui.hbox(6)
 	rep.add_child(Charts.icon_control("star", 28.0, Style.AMBER))
 	rep.add_child(Style.ui.utility("%d" % game.reputation(), 24))
-	rep.tooltip_text = "Reputation. %d pieces of kit in the shed." % game.owned.size()
+	rep.tooltip_text = "Reputation. %d kit in the shed." % game.owned.size()
 	rep.mouse_filter = Control.MOUSE_FILTER_PASS
 	header.add_child(rep)
 	var view := GymView.new()
@@ -81,9 +81,9 @@ func _ready() -> void:
 	if not joined.is_empty():
 		column.add_child(_arrivals("star", "Signed up for next season", joined, Style.GREEN))
 	if not nearly.is_empty():
-		column.add_child(_arrivals("lock", "Will sign up once the shed has their kit", nearly, Style.AMBER))
+		column.add_child(_arrivals("lock", "Waiting for their kit", nearly, Style.AMBER))
 	if not arrivals:
-		column.add_child(Style.ui.wrapped("Same race, same twelve weeks, different people. Pick a new roster and do it again.", 16))
+		column.add_child(Style.ui.wrapped("Same race, new people.", 16))
 	var buttons: HBoxContainer = Style.ui.hbox(12)
 	buttons.alignment = BoxContainer.ALIGNMENT_END
 	column.add_child(buttons)
@@ -108,7 +108,7 @@ func _journey(result: Dictionary) -> PanelContainer:
 	top.add_child(Style.ui.heading(client.def.short, 24))
 	top.add_child(Style.ui.spacer())
 	var personality: Dictionary = game.catalog.personalities[client.def.personality]
-	top.add_child(Charts.chip(personality.name, Style.ACCENT, "Responded best to %s encouragement. %s" % [personality.approach, personality.about]))
+	top.add_child(Charts.chip(personality.name, Style.ACCENT, "Best with %s encouragement. %s" % [personality.approach, personality.about]))
 	var outcome: HBoxContainer = Style.ui.hbox(8)
 	inner.add_child(outcome)
 	var made: bool = bool(result.achieved)
@@ -119,18 +119,18 @@ func _journey(result: Dictionary) -> PanelContainer:
 	var earned: HBoxContainer = Style.ui.hbox(6)
 	earned.add_child(Charts.icon_control("coin", 24.0, Style.AMBER))
 	earned.add_child(Style.ui.utility("%d" % (client.fees_paid + client.bonuses_paid), 18, Style.GREEN))
-	earned.tooltip_text = "Coached %d sessions: $%d in fees and $%d in bonuses." % [client.sessions_done, client.fees_paid, client.bonuses_paid]
+	earned.tooltip_text = "%d sessions: $%d fees, $%d bonuses." % [client.sessions_done, client.fees_paid, client.bonuses_paid]
 	earned.mouse_filter = Control.MOUSE_FILTER_PASS
 	outcome.add_child(earned)
 	var body: HBoxContainer = Style.ui.hbox(8)
 	inner.add_child(body)
-	var line: Control = Charts.journey(_points(client, made), 170.0 if compact else 260.0, "Readiness each week. Dots mark the mini goals (green passed, red missed); the dashed line is 90%, where the goal time is in reach.")
+	var line: Control = Charts.journey(_points(client, made), 170.0 if compact else 260.0, "Weekly readiness. Dots: mini goals. Dashed: 90%, goal in reach.")
 	line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.add_child(line)
 	var values: Dictionary = {}
 	for attribute in client.attributes:
 		values[attribute] = client.attributes[attribute]
-	body.add_child(Charts.radar(game.catalog, values, client.def.requirements, 140.0 if compact else 230.0, "Where they finished (shape) against what the goal needed (white line)."))
+	body.add_child(Charts.radar(game.catalog, values, client.def.requirements, 140.0 if compact else 230.0, "Finish (shape) vs goal (white line)."))
 	return panel
 
 
