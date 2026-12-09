@@ -55,7 +55,7 @@ const MINIGAME_HOWTO: Dictionary = {
 	"effort": "Each repeat: Stop, Ease off or Continue. Stop on red, not green.",
 	"rhythm": "Tap the coach button as each note reaches the white line. Stray taps cost you.",
 	"hold": "Hold the coach button to sink. Let go inside the green depth band.",
-	"balance": "Hold to lift the hips, let go and they sag. Keep them in the band until time runs out.",
+	"balance": "The hips sink on their own. Hold the coach button to lift them, let go to let them drop. Keep the white marker in the green until the timer ends.",
 	"tempo": "Tap once per stroke. Steady taps keep the rate in the band; it drifts as they tire.",
 }
 

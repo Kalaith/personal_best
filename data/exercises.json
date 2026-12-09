@@ -192,7 +192,7 @@
 			"goal_fit": {"finish": 1.0, "time": 1.0},
 			"rules": [],
 			"why": "A stable trunk for tired legs. Low fatigue.",
-			"cue": "Hold to lift the hips, let go to lower. Stay in the band.",
+			"cue": "The hips sink on their own. Hold to lift them, let go to drop. Keep them in the green.",
 			"skill": {"seconds": 4.5, "wobble": 0.55}
 		},
 		{
