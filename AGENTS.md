@@ -4,7 +4,7 @@ Personal Best is a 2D coaching game: the player is a personal trainer working ou
 
 ## Product invariants
 
-- The coached session is the heart of the game. Every coaching minigame uses the one sliding bar (`scripts/ui/slide_bar.gd`); a new minigame changes what the zones mean, not the input.
+- The coached session is the heart of the game. Every coaching minigame uses the one coach button (Space, left click, pad A). Decisions (check-in, encouragement, technique, effort, peaks) and runs use the sliding bar (`scripts/ui/slide_bar.gd`); skill exercises use a skill game on that button instead (rhythm, hold, balance, tempo: `scripts/core/skill_beats.gd`, `scripts/ui/skill_*.gd`). A new minigame reuses one of these styles with new data where it can; each reports one number the session grades with zones.
 - Pushing harder is not always right. Holding back must stay a winning decision whenever the client signals red, and clients always show a readable signal (meter colour, face and a body-language line) before a push or hold-back choice.
 - Every result explains itself: session wrap-up, mini goals and the marathon say what caused the outcome in plain words. Do not add a number the player cannot trace back to a choice.
 - Session fees are never reduced by a missed goal; only bonuses are lost.

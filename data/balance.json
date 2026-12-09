@@ -64,6 +64,16 @@
 		"technique_window_passes": 1.5,
 		"pace_drift": 0.08
 	},
+	"skill": {
+		"good_at": 0.5,
+		"perfect_at": 0.85,
+		"rhythm_window": 0.17,
+		"rhythm_lead_in": 1.1,
+		"hold_fill_seconds": 1.5,
+		"balance_band_scale": 1.6,
+		"tempo_band_scale": 1.3,
+		"tempo_drift": 0.12
+	},
 	"energy": {
 		"green_above": 60,
 		"red_below": 35,

@@ -21,6 +21,14 @@ the numbers are tuned only against the scripted coaches in `tools/season_sim.gd`
   librarian running for her late husband, Anxious). `data/clients.json`.
 - **All five minigames are in**: pace coaching, technique observation,
   encouragement, effort management and the check-in.
+- **Four skill games for variety** (beyond the GDD): rhythm (step-ups,
+  skipping), depth control (barbell squat), balance (core circuit) and stroke
+  tempo (rowing). Runs, goblet squat, lunges and foam rolling keep their bar
+  games. Still one button: hold games read press and release. Each reports
+  one number (release depth, or accuracy 0..1) graded by zones, so the
+  scripted coaches in `tools/` play them unchanged. Stroke tempo teaches
+  Pacing Knowledge as pace coaching did for rowing; skipping no longer does.
+  Balance takes sets + 1 presses like technique; the others sets + 2.
 - **Save system included** (the GDD puts it in Milestone 3) because a season
   takes over an hour. Saved at the planner only; quitting mid-week replays
   that week from its start. `scripts/core/save_game.gd`.

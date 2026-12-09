@@ -9,7 +9,14 @@ const Balance = preload("res://addons/hatchery/core/balance.gd")
 const Encouragement = preload("res://scripts/core/encouragement.gd")
 
 const ATTRIBUTES: Array[String] = ["endurance", "pace", "strength", "recovery", "knowledge"]
-const MINIGAMES: Array[String] = ["pace", "technique", "encouragement", "effort"]
+const MINIGAMES: Array[String] = ["pace", "technique", "encouragement", "effort", "rhythm", "hold", "balance", "tempo"]
+## The numbers each skill minigame reads from an exercise's `skill`.
+const SKILL_FIELDS: Dictionary = {
+	"rhythm": ["gap", "notes", "doubles"],
+	"hold": ["depth"],
+	"balance": ["seconds", "wobble"],
+	"tempo": ["seconds", "rate"],
+}
 const EXERCISE_RULES: Array[String] = ["no_hard", "beginner_no_hard", "taper_no_hard", "base_caution"]
 const SHOP_EFFECTS: Array[String] = ["show_energy", "weatherproof_runs", "precise_pace", "full_intervals", "capacity"]
 const LOADS: Array[String] = ["easy", "moderate", "hard"]
@@ -27,6 +34,8 @@ const BALANCE_PATHS: Array[String] = [
 	"bar.score_good", "bar.score_miss", "bar.score_wrong_choice", "bar.min_presses", "bar.max_presses",
 	"bar.peak_zone_width", "bar.choice_zone_width", "bar.technique_reveal_min", "bar.technique_reveal_max",
 	"bar.technique_window_passes", "bar.pace_drift",
+	"skill.good_at", "skill.perfect_at", "skill.rhythm_window", "skill.rhythm_lead_in", "skill.hold_fill_seconds",
+	"skill.balance_band_scale", "skill.tempo_band_scale", "skill.tempo_drift",
 	"energy.green_above", "energy.red_below", "energy.drain_per_press", "energy.endurance_drain_relief",
 	"energy.peak_on_cross",
 	"peaks.correct_bonus", "peaks.correct_rapport", "peaks.green_hold_penalty", "peaks.amber_hold_penalty",
@@ -201,6 +210,10 @@ func _load_exercises(data: Dictionary) -> void:
 				check.text(fault, "show")
 		if entry.get("minigame") != "technique":
 			check.text(entry, "cue")
+		if SKILL_FIELDS.has(entry.get("minigame")) and check.object(entry, "skill"):
+			var skill := DataRules.new(errors, "%s.skill" % entry.get("id", "?"))
+			for key in SKILL_FIELDS[entry.minigame]:
+				skill.number(entry.skill, key)
 		exercises[entry.id] = entry
 		exercise_order.append(entry.id)
 

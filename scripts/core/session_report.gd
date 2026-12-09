@@ -52,7 +52,7 @@ static func apply(sim: RefCounted) -> Dictionary:
 		var applied: Dictionary = {}
 		for key in gains:
 			applied[key] = float(gains[key]) * perf * fatigue_mod * bonus
-		if rec.def.minigame == "pace" or rec.def.minigame == "effort":
+		if rec.def.minigame == "pace" or rec.def.minigame == "effort" or rec.def.minigame == "tempo":
 			var knowledge: float = Balance.number("progress.knowledge_per_pace_hit") * Balance.number("progress.global_gain") * float(rec.knowledge_hits)
 			applied["knowledge"] = float(applied.get("knowledge", 0.0)) + knowledge
 		for key in applied:

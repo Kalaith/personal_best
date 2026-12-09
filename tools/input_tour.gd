@@ -180,12 +180,57 @@ func _coach_session(screen: Control) -> void:
 		"result":
 			await _coach_press()
 		"running":
+			if screen._skill != null:
+				await _play_skill(screen._skill)
+				_coach_with_key = not _coach_with_key
+				return
 			var beat: Dictionary = screen.sim.prompt()
 			var zone: Dictionary = _best_zone(screen.sim, beat)
 			if not zone.is_empty():
 				await _wait_for_marker(screen._bar, zone, beat.kind == "spot")
 			await _coach_press()
 			_coach_with_key = not _coach_with_key
+
+
+## Plays a skill game with the coach button only: taps on the beat or the
+## stroke, or holds it down and lets go, the way a player would.
+func _play_skill(skill: Control) -> void:
+	var last_tap: float = -10.0
+	for i in range(STUCK_FRAMES):
+		if not is_instance_valid(skill) or not skill.running:
+			break
+		match String(skill.beat.kind):
+			"rhythm":
+				if skill.next_note_in() <= 0.03:
+					await _coach_press()
+			"hold":
+				if not skill.held:
+					await _coach_hold(true)
+				elif skill.depth >= float(skill.beat.zones[0].perfect_from):
+					await _coach_hold(false)
+			"balance":
+				var lift: bool = skill.wants_lift()
+				if lift != skill.held:
+					await _coach_hold(lift)
+			"tempo":
+				var gap: float = 1.0 / skill.taps_for(skill.band_centre())
+				if skill.elapsed - last_tap >= gap:
+					last_tap = skill.elapsed
+					await _coach_press()
+		await process_frame
+	if is_instance_valid(skill) and skill.held:
+		await _coach_hold(false)
+
+
+## Puts the coach button (key or pad, whichever is in turn) down or up.
+func _coach_hold(down: bool) -> void:
+	if down:
+		if _coach_with_key:
+			presses.coach_key += 1
+		else:
+			presses.coach_pad += 1
+	InputFeed.send(InputFeed.key(COACH_KEY, down) if _coach_with_key else InputFeed.pad_button(COACH_PAD, down))
+	await process_frame
 
 
 ## Waits (in game time) until the marker sits inside `zone`.

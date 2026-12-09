@@ -141,7 +141,7 @@
 			"id": "step_ups",
 			"name": "Step-ups",
 			"kind": "strength",
-			"minigame": "technique",
+			"minigame": "rhythm",
 			"requires": ["step_box", "dumbbells"],
 			"outdoor": false,
 			"load_kind": "kg",
@@ -154,17 +154,14 @@
 			"goal_fit": {"finish": 1.1, "time": 0.95},
 			"rules": [],
 			"why": "Gentle leg strength. Good for beginners.",
-			"faults": [
-				{"fault": "Pushing off the back foot", "cue": "Drive through the top foot", "show": "back_foot_push"},
-				{"fault": "Knee wobbling side to side", "cue": "Knee over toes", "show": "knee_wobble"},
-				{"fault": "Dropping down fast", "cue": "Step down slowly", "show": "drop_fast"}
-			]
+			"cue": "Tap as each foot lands: up, up, down, down.",
+			"skill": {"gap": 0.62, "notes": 4, "doubles": 0.0}
 		},
 		{
 			"id": "skipping",
 			"name": "Skipping",
 			"kind": "cardio",
-			"minigame": "pace",
+			"minigame": "rhythm",
 			"requires": ["skipping_ropes"],
 			"outdoor": false,
 			"load_kind": "level",
@@ -176,13 +173,14 @@
 			"goal_fit": {"finish": 0.9, "time": 1.05},
 			"rules": ["beginner_no_hard"],
 			"why": "Springy feet and rhythm. High impact.",
-			"cue": "Find a steady, light rhythm."
+			"cue": "Tap on every skip. Watch for the doubles.",
+			"skill": {"gap": 0.44, "notes": 6, "doubles": 0.3}
 		},
 		{
 			"id": "core_circuit",
 			"name": "Core circuit on the mats",
 			"kind": "strength",
-			"minigame": "technique",
+			"minigame": "balance",
 			"requires": ["floor_mats"],
 			"outdoor": false,
 			"load_kind": "level",
@@ -194,11 +192,8 @@
 			"goal_fit": {"finish": 1.0, "time": 1.0},
 			"rules": [],
 			"why": "A stable trunk for tired legs. Low fatigue.",
-			"faults": [
-				{"fault": "Hips sagging in the plank", "cue": "Squeeze the glutes", "show": "hips_sag"},
-				{"fault": "Holding their breath", "cue": "Breathe steadily", "show": "breath_hold"},
-				{"fault": "Neck craning up", "cue": "Eyes to the floor", "show": "neck_crane"}
-			]
+			"cue": "Hold to lift the hips, let go to lower. Stay in the band.",
+			"skill": {"seconds": 4.5, "wobble": 0.55}
 		},
 		{
 			"id": "foam_rolling",
@@ -222,7 +217,7 @@
 			"id": "rowing",
 			"name": "Rowing machine",
 			"kind": "cardio",
-			"minigame": "pace",
+			"minigame": "tempo",
 			"requires": ["rowing_machine"],
 			"outdoor": false,
 			"load_kind": "level",
@@ -234,13 +229,14 @@
 			"goal_fit": {"finish": 1.15, "time": 0.95},
 			"rules": [],
 			"why": "Endurance without the pounding.",
-			"cue": "Long, smooth strokes at a steady effort."
+			"cue": "Tap each stroke. Keep the rate in the band.",
+			"skill": {"seconds": 7.0, "rate": 0.45}
 		},
 		{
 			"id": "barbell_squat",
 			"name": "Barbell back squat",
 			"kind": "strength",
-			"minigame": "technique",
+			"minigame": "hold",
 			"requires": ["barbell_rack"],
 			"outdoor": false,
 			"load_kind": "kg",
@@ -253,11 +249,8 @@
 			"goal_fit": {"finish": 1.0, "time": 1.05},
 			"rules": ["beginner_no_hard"],
 			"why": "Heavier load, faster strength.",
-			"faults": [
-				{"fault": "Knees caving inward", "cue": "Knees out", "show": "knees_cave"},
-				{"fault": "Lower back rounding", "cue": "Brace and stay tall", "show": "back_round"},
-				{"fault": "Bar drifting forward", "cue": "Bar over mid-foot", "show": "bar_forward"}
-			]
+			"cue": "Hold to sink. Let go at depth.",
+			"skill": {"depth": 0.66}
 		}
 	]
 }

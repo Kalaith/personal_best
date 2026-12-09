@@ -159,7 +159,7 @@ A correct response gives +15% progress for that exercise and +5 rapport. Session
 
 ### Minigames
 
-All five use the sliding bar; they differ in what the zones represent and the signals shown.
+All use the one coach button. The first five use the sliding bar and differ in what the zones represent; the four skill games use the button another way, so strength and cardio exercises feel different from runs. Peak moments always use the bar.
 
 | Minigame | Player activity | Intended decision |
 |---|---|---|
@@ -168,6 +168,12 @@ All five use the sliding bar; they differ in what the zones represent and the si
 | Encouragement | Zones represent approaches (calm, upbeat, competitive, informative) | What support will help this person? |
 | Effort management | Peak-moment heavy: continue, reduce, or stop | Is pushing further useful at this point? |
 | Client check-in | Zones represent questions; the answer sets starting energy and mood | How should their feedback change the session? |
+| Rhythm (step-ups, skipping) | Tap as each step or skip crosses the line; stray taps cost | Can you keep them moving in time? |
+| Depth control (barbell squat) | Hold to sink, release inside the depth band | How deep is safe today? |
+| Balance (core circuit) | Hold to lift the hips, release to lower; stay in the band | Can you keep their form steady as they tire? |
+| Stroke tempo (rowing) | Tap each stroke; keep the stroke rate in a band that drifts | Can you hold an even effort? |
+
+Skill games get faster and tighter as the client tires (the same speed and zone width rules as the bar). Rhythm, balance and tempo score the share of the piece done well; 85% or better is Perfect, 50% Good.
 
 ### Feedback rules
 

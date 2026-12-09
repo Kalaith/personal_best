@@ -10,6 +10,14 @@ const GymView = preload("res://scripts/ui/gym_view.gd")
 const Portrait = preload("res://scripts/ui/portrait.gd")
 const SlideBar = preload("res://scripts/ui/slide_bar.gd")
 const BodyLanguage = preload("res://scripts/ui/body_language.gd")
+const SkillGame = preload("res://scripts/ui/skill_game.gd")
+## The skill minigames, by beat kind; the other beats use the sliding bar.
+const SKILL_SCRIPTS: Dictionary = {
+	"rhythm": preload("res://scripts/ui/skill_rhythm.gd"),
+	"hold": preload("res://scripts/ui/skill_hold.gd"),
+	"balance": preload("res://scripts/ui/skill_balance.gd"),
+	"tempo": preload("res://scripts/ui/skill_tempo.gd"),
+}
 
 signal finished
 
@@ -27,6 +35,7 @@ const POSES: Dictionary = {
 }
 const MINIGAME_NAMES: Dictionary = {
 	"pace": "Pace coaching", "technique": "Technique observation", "encouragement": "Encouragement", "effort": "Effort management",
+	"rhythm": "Rhythm", "hold": "Depth control", "balance": "Balance", "tempo": "Stroke tempo",
 }
 ## One line for the short card, when an exercise has no cue of its own.
 const MINIGAME_SHORT: Dictionary = {
@@ -34,12 +43,20 @@ const MINIGAME_SHORT: Dictionary = {
 	"technique": "Stop on the fault, then pick the fix.",
 	"encouragement": "Read them, then pick your tone.",
 	"effort": "Each repeat: Stop, Ease off or Continue.",
+	"rhythm": "Tap as each note crosses the line.",
+	"hold": "Hold to sink, let go at depth.",
+	"balance": "Hold to lift, let go to lower.",
+	"tempo": "Tap each stroke; keep the rate in the band.",
 }
 const MINIGAME_HOWTO: Dictionary = {
 	"pace": "Easy to Hard. Stop in the green zone.",
 	"technique": "When the fault flashes up, stop inside it, then pick the fix.",
 	"encouragement": "Each zone is a tone. Their usual works when settled; exhausted, frustrated or flying may need another.",
 	"effort": "Each repeat: Stop, Ease off or Continue. Stop on red, not green.",
+	"rhythm": "Tap the coach button as each note reaches the white line. Stray taps cost you.",
+	"hold": "Hold the coach button to sink. Let go inside the green depth band.",
+	"balance": "Hold to lift the hips, let go and they sag. Keep them in the band until time runs out.",
+	"tempo": "Tap once per stroke. Steady taps keep the rate in the band; it drifts as they tire.",
 }
 
 var game: RefCounted
@@ -54,6 +71,12 @@ var state: String = "intro"
 var _view: GymView
 var _portrait: Portrait
 var _bar: SlideBar
+## kind -> SkillGame, and the one playing now (null on bar beats).
+var _skills: Dictionary = {}
+var _skill: SkillGame
+## The exercise's own animation speed, restored after a skill game drives
+## the pose.
+var _activity_tempo: float = 0.0
 var _title: Label
 var _progress: Label
 var _instruction: Label
@@ -67,6 +90,9 @@ var _card_text: VBoxContainer
 var _peak_banner: Label
 var _shown_index: int = -2
 var _wait: float = 0.0
+## Seconds the current outcome has been up: a skill game's last quick taps
+## don't skip it.
+var _result_age: float = 0.0
 var _bands: Array = []
 ## How the client carries themselves today (body_language.gd stance ids).
 var _stance: Array = []
@@ -100,6 +126,12 @@ func _ready() -> void:
 	_bar = SlideBar.new()
 	_bar.stopped.connect(_on_stopped)
 	column.add_child(_bar)
+	for kind in SKILL_SCRIPTS:
+		var game_control: SkillGame = SKILL_SCRIPTS[kind].new()
+		game_control.stopped.connect(_on_stopped)
+		game_control.hide()
+		column.add_child(game_control)
+		_skills[kind] = game_control
 	_feedback = Style.ui.vbox(2)
 	_feedback.custom_minimum_size.y = 64
 	column.add_child(_feedback)
@@ -273,7 +305,14 @@ func _run_beat(beat: Dictionary) -> void:
 	elif beat.has("cue"):
 		_cue.text = beat.cue
 	_peak_banner.visible = beat.kind == "peak"
-	_bar.start(beat, _bands)
+	_skill = _skills.get(beat.kind)
+	for kind in _skills:
+		_skills[kind].visible = _skills[kind] == _skill
+	_bar.visible = _skill == null
+	if _skill != null:
+		_skill.start(beat)
+	else:
+		_bar.start(beat, _bands)
 	state = "running"
 
 
@@ -286,10 +325,15 @@ func _on_stopped(position: float, visible: bool) -> void:
 	_play_outcome(beat, outcome)
 	if kind == "check_in":
 		_view.react(BodyLanguage.reaction(String(sim.check_in.question), _stance))
-	_bar.flash(Style.tone_color(outcome.tone))
+	if _skill != null:
+		_skill.flash(Style.tone_color(outcome.tone))
+		_view.tempo = _activity_tempo
+	else:
+		_bar.flash(Style.tone_color(outcome.tone))
 	_add_feedback(outcome)
 	_refresh_client()
 	_wait = PEAK_RESULT_SECONDS if kind == "peak" or kind == "check_in" else RESULT_SECONDS
+	_result_age = 0.0
 	state = "result"
 
 
@@ -349,9 +393,11 @@ func _set_activity() -> void:
 		var place: String = "shed" if indoors else ("track" if def.minigame == "effort" and game.has_effect("full_intervals") else "road")
 		_view.client_x = 0.68 if indoors else 0.5
 		_view.set_activity(place, "run", 0.9 + float(def.effort) * 0.9)
+		_activity_tempo = _view.tempo
 		return
 	_view.client_x = 0.68 if def.id == "rowing" else 0.5
 	_view.set_activity("shed", POSES.get(def.id, "stand"), 0.5 if def.kind == "strength" else 0.8)
+	_activity_tempo = _view.tempo
 
 
 ## The client shows the form fault while it is up on the bar and until a
@@ -361,13 +407,27 @@ func _update_fault() -> void:
 	var shown: Dictionary = {}
 	if beat.kind == "cue" or (beat.kind == "spot" and state == "running" and _bar.zones_visible()):
 		shown = beat.fault
+	if _skill != null and state == "running":
+		shown = {"show": _skill.fault_shown()}
 	_view.show_fault(String(shown.get("show", "")))
+
+
+## A skill game moves the client in step with the player's input.
+func _drive_pose() -> void:
+	if _skill == null or state != "running" or not _skill.running:
+		return
+	var phase: float = _skill.pose_phase()
+	if phase >= 0.0:
+		_view.tempo = 0.0
+		_view.phase = phase
 
 
 func _process(delta: float) -> void:
 	if state != "done":
 		_update_fault()
+		_drive_pose()
 	if state == "result":
+		_result_age += delta
 		_wait -= delta
 		if _wait <= 0.0:
 			_show_current()
@@ -377,19 +437,34 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("coach"):
 		_press()
 		get_viewport().set_input_as_handled()
+	elif event.is_action_released("coach"):
+		_release()
+		get_viewport().set_input_as_handled()
 
 
 func _gui_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		_press()
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.pressed:
+			_press()
+		else:
+			_release()
 		accept_event()
+
+
+func _release() -> void:
+	if state == "running" and _skill != null:
+		_skill.press_up()
 
 
 func _press() -> void:
 	match state:
 		"running":
-			_bar.stop()
+			if _skill != null:
+				_skill.press_down()
+			else:
+				_bar.stop()
 		"intro":
 			_begin()
 		"result":
-			_wait = 0.0
+			if _skill == null or _result_age > 0.5:
+				_wait = 0.0

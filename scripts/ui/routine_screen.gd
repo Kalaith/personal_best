@@ -208,7 +208,7 @@ func _built_chips(entry: Dictionary, assessed: Dictionary, notes: Array) -> HFlo
 
 
 func _minigame_name(id: String) -> String:
-	return {"pace": "Pace coaching", "technique": "Technique observation", "encouragement": "Encouragement", "effort": "Effort management"}.get(id, id)
+	return {"pace": "Pace coaching", "technique": "Technique observation", "encouragement": "Encouragement", "effort": "Effort management", "rhythm": "Rhythm", "hold": "Depth control", "balance": "Balance", "tempo": "Stroke tempo"}.get(id, id)
 
 
 func _exercise_picker(index: int) -> OptionButton:

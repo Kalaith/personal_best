@@ -10,6 +10,7 @@ const Det = preload("res://addons/hatchery/core/det.gd")
 const Beats = preload("res://scripts/core/session_beats.gd")
 const RoutineRules = preload("res://scripts/core/routine_rules.gd")
 const Encouragement = preload("res://scripts/core/encouragement.gd")
+const Skill = preload("res://scripts/core/skill_beats.gd")
 
 var game: RefCounted
 var client: RefCounted
@@ -68,7 +69,7 @@ func _make_record(entry: Dictionary) -> Dictionary:
 	var presses: int = int(clampf(float(entry.sets) + 2.0, Balance.number("bar.min_presses"), Balance.number("bar.max_presses")))
 	if def.minigame == "effort":
 		presses = int(clampf(float(entry.sets), Balance.number("bar.min_presses"), Balance.number("bar.max_presses")))
-	elif def.minigame == "technique":
+	elif def.minigame == "technique" or def.minigame == "balance":
 		presses = int(clampf(float(entry.sets) + 1.0, Balance.number("bar.min_presses"), Balance.number("bar.max_presses") - 1))
 	return {
 		"entry": entry,
@@ -127,6 +128,9 @@ func press(position: float, visible: bool = true) -> Dictionary:
 			outcome = _resolve_effort(position)
 		"peak":
 			outcome = _resolve_peak(position)
+		_:
+			if Skill.is_skill(String(beat.kind)):
+				outcome = _resolve_skill(position)
 	return outcome
 
 
@@ -250,6 +254,8 @@ func _normal_beat() -> Dictionary:
 			var result: Dictionary = _common("effort", "Repeat %d of %d: continue, ease off or stop?" % [rec.done + 1, rec.presses])
 			result["zones"] = Beats.effort()
 			return result
+	if Skill.is_skill(String(def.minigame)):
+		return Skill.build(_common(def.minigame, def.cue), rng, def, _width(), energy)
 	return {}
 
 
@@ -300,6 +306,19 @@ func _resolve_pace(position: float) -> Dictionary:
 		var centre: float = (float(beat.zones[0].from) + float(beat.zones[0].to)) * 0.5
 		outcome.text = "Off: too %s." % ("hard" if position > centre else "easy")
 	record().knowledge_hits += outcome.score
+	_after_press(outcome.score)
+	return outcome
+
+
+## A skill game: `position` is the depth released at (hold) or the accuracy
+## the control measured (the others). Stroke tempo is pacing judgment too.
+func _resolve_skill(position: float) -> Dictionary:
+	var hit: Dictionary = Beats.hit(beat.zones, position)
+	var outcome: Dictionary = _graded(hit.grade, String(Skill.GOOD_TEXT[beat.kind]))
+	if hit.grade == "miss":
+		outcome.text = Skill.miss_text(beat, position)
+	if beat.kind == "tempo":
+		record().knowledge_hits += outcome.score
 	_after_press(outcome.score)
 	return outcome
 

@@ -15,6 +15,7 @@ const WeekRules = preload("res://scripts/core/week_rules.gd")
 const RoutineRules = preload("res://scripts/core/routine_rules.gd")
 const Readiness = preload("res://scripts/core/readiness.gd")
 const ShopRules = preload("res://scripts/core/shop_rules.gd")
+const Skill = preload("res://scripts/core/skill_beats.gd")
 
 const COACHES: Dictionary = {
 	"good": {"perfect": 0.45, "good": 0.45, "right": 0.95, "push_always": false, "buys": ["foam_rollers", "rowing_machine"]},
@@ -119,7 +120,7 @@ func _answer(sim: SessionSim, coach: Dictionary, policy: RandomNumberGenerator) 
 	var want: String = _correct_zone(sim, beat)
 	if coach.push_always and beat.kind == "peak":
 		want = "push"
-	elif policy.randf() > coach.right and beat.kind != "pace" and beat.kind != "spot":
+	elif policy.randf() > coach.right and beat.kind != "pace" and beat.kind != "spot" and not Skill.is_skill(beat.kind):
 		var others: Array = beat.zones.filter(func(zone: Dictionary) -> bool: return zone.id != want)
 		if not others.is_empty():
 			want = others[policy.randi_range(0, others.size() - 1)].id
@@ -136,6 +137,8 @@ func _answer(sim: SessionSim, coach: Dictionary, policy: RandomNumberGenerator) 
 
 
 func _correct_zone(sim: SessionSim, beat: Dictionary) -> String:
+	if Skill.is_skill(beat.kind):
+		return "target"
 	match beat.kind:
 		"check_in":
 			return sim.condition.question

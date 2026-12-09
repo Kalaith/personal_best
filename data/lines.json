@@ -41,7 +41,11 @@
 		"pace": "{exercise}: wait for the green band.",
 		"technique": "{exercise}: wait for the fault, then fix it.",
 		"encouragement": "{exercise}: read how {name} looks before choosing.",
-		"effort": "{exercise}: continue on green, stop on red, amber by block."
+		"effort": "{exercise}: continue on green, stop on red, amber by block.",
+		"rhythm": "{exercise}: tap as each note crosses the line.",
+		"hold": "{exercise}: let go as the bar enters the depth band.",
+		"balance": "{exercise}: small holds keep the hips in the band.",
+		"tempo": "{exercise}: tap evenly; watch the band move."
 	},
 	"signals": {
 		"green": {"name": "Fresh", "cues": ["Steady breathing, good form, smiling.", "Light on their feet and chatting.", "Relaxed shoulders, easy rhythm."]},

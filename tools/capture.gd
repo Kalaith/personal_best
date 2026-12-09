@@ -9,6 +9,7 @@ const WeekRules = preload("res://scripts/core/week_rules.gd")
 const RoutineRules = preload("res://scripts/core/routine_rules.gd")
 const SessionSim = preload("res://scripts/core/session_sim.gd")
 const SessionReport = preload("res://scripts/core/session_report.gd")
+const Skill = preload("res://scripts/core/skill_beats.gd")
 
 var main: Control
 ## Words on screen per shot, printed after each capture so a screen's text
@@ -272,16 +273,19 @@ func _play_session(screen: Control, presses: int) -> void:
 			var zone: Dictionary = _best_zone(screen.sim, beat)
 			if beat.kind == "spot":
 				await seconds(float(beat.reveal_delay) + 0.05)
-			if not zone.is_empty():
-				screen._bar.marker = (float(zone.perfect_from) + float(zone.perfect_to)) * 0.5
-			screen._bar.stop()
+			if screen._skill != null:
+				screen._skill.finish(screen._skill.perfect_result())
+			else:
+				if not zone.is_empty():
+					screen._bar.marker = (float(zone.perfect_from) + float(zone.perfect_to)) * 0.5
+				screen._bar.stop()
 			await seconds(0.3)
 			screen._wait = 0.0
 			await frames(3)
 
 
 func _best_zone(sim: RefCounted, beat: Dictionary) -> Dictionary:
-	var want: String = ""
+	var want: String = "target" if Skill.is_skill(beat.kind) else ""
 	match beat.kind:
 		"check_in":
 			want = sim.condition.question
