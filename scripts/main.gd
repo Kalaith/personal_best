@@ -235,21 +235,37 @@ func _save_career() -> void:
 		push_warning("Could not save the coaching record: " + career.last_error())
 
 
-func show_title() -> void:
+func show_title(problem: String = "") -> void:
 	var title := TitleScreen.new()
 	var saved: Dictionary = save.load_data()
 	title.has_save = not saved.is_empty() and saved.get("phase") != "done"
 	title.has_results = not saved.is_empty() and saved.get("phase") == "done"
-	title.notice = save.last_error()
+	title.has_career = not (game.kit.is_empty() and game.achievements.is_empty() and game.announced.is_empty())
+	title.notice = problem if not problem.is_empty() else save.last_error()
 	title.continue_requested.connect(_continue)
 	title.results_requested.connect(_show_results)
 	title.new_requested.connect(_new_season)
+	title.new_coach_requested.connect(_new_coach)
 	title.quit_requested.connect(quit_game)
 	_show(title)
 
 
 ## A new season starts by choosing who trains in it.
 func _new_season() -> void:
+	show_roster()
+
+
+## Starts over as a coach with an empty shed: the season save goes first,
+## since the coaching record is rebuilt from it at launch, then the record.
+func _new_coach() -> void:
+	_report_abandoned()
+	if not save.clear():
+		show_title(save.last_error())
+		return
+	game.new_coach()
+	if not career.save(game):
+		show_title("Could not clear the coaching record: " + career.last_error())
+		return
 	show_roster()
 
 

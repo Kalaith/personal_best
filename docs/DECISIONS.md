@@ -314,6 +314,10 @@ rates: review after playtesting.
   shows the faces of clients waiting for an item; the roster ticks or locks
   each condition; the finale welcomes new sign-ups once and lists who only
   waits for kit.
+- **New coach** (title screen, after a confirm) starts over: it deletes the
+  season save and its backups first (the record is rebuilt from the season
+  save at launch, so it must go), then clears kit, race results and welcomed
+  clients. "New season" still keeps them; that is the carry-over by design.
 
 ## Remaining playtest checks
 

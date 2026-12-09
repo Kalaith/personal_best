@@ -138,9 +138,13 @@ func tour() -> void:
 	# Saving is off in the tour, so the title is shown as it is with a finished season on disk.
 	var title: Control = main.TitleScreen.new()
 	title.has_results = true
+	title.has_career = true
 	main._show(title)
 	await frames(10)
 	await shot("18_title_finished_season")
+	title.ask_new_coach()
+	await frames(5)
+	await shot("18b_title_new_coach")
 	await _five_client_season()
 	# Let the audio server release the theme so the run ends without leaks.
 	main.stop_audio()

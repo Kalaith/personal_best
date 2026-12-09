@@ -20,15 +20,20 @@ const CREDIT_LINES: Array[String] = [
 signal continue_requested
 signal results_requested
 signal new_requested
+signal new_coach_requested
 signal quit_requested
 signal settings_requested
 
 var has_save: bool = false
 ## A finished season is on disk; its results can be looked at again.
 var has_results: bool = false
+## Kit, race results or welcomed clients a new coach would clear.
+var has_career: bool = false
 var notice: String = ""
 var _scroll: ScrollContainer
 var _confirm: Confirm
+var _coach_confirm: Confirm
+var _coach_button: Button
 var _new_button: Button
 
 
@@ -67,6 +72,10 @@ func _ready() -> void:
 		buttons.add_child(Style.ui.button("Last season's results", func() -> void: results_requested.emit()))
 	_new_button = Style.ui.button("New season", _ask_new, not has_save)
 	buttons.add_child(_new_button)
+	if has_career or has_save:
+		_coach_button = Style.ui.button("New coach", ask_new_coach)
+		_coach_button.tooltip_text = "Start over: no kit, results or unlocked clients."
+		buttons.add_child(_coach_button)
 	buttons.add_child(Style.ui.button("Settings", func() -> void: settings_requested.emit()))
 	buttons.add_child(Style.ui.button("Credits", func() -> void: CreditsPage.open(self, Style.ui, CREDIT_LINES)))
 	var quit: Button = Style.ui.button("Quit", func() -> void: quit_requested.emit())
@@ -79,11 +88,26 @@ func _ready() -> void:
 		Style.ui.button("Start over", Callable(), true), Style.ui.button("Keep it"))
 	_confirm.confirmed.connect(func() -> void: new_requested.emit())
 	column.add_child(_confirm)
+	_coach_confirm = Confirm.new()
+	_coach_confirm.alignment = BoxContainer.ALIGNMENT_CENTER
+	_coach_confirm.add_theme_constant_override("separation", 8)
+	_coach_confirm.setup(Style.ui.wrapped("Start fresh? Kit, results, clients and the season are cleared.", 16, Style.AMBER),
+		Style.ui.button("Start fresh", Callable(), true), Style.ui.button("Keep it"))
+	_coach_confirm.confirmed.connect(func() -> void: new_coach_requested.emit())
+	column.add_child(_coach_confirm)
 	if not notice.is_empty():
 		column.add_child(Style.ui.wrapped(notice, 14, Style.AMBER))
 	var note: Label = Style.ui.wrapped("Simplified game values, not training advice.", 13)
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(note)
+
+
+## Asks before wiping the coaching record, scrolled so both answers show.
+func ask_new_coach() -> void:
+	_confirm.hide()
+	_coach_confirm.ask(_coach_button)
+	await get_tree().process_frame
+	_scroll.ensure_control_visible(_coach_confirm)
 
 
 func _ask_new() -> void:

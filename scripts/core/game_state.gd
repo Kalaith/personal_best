@@ -37,6 +37,14 @@ func _init(source: Catalog) -> void:
 	catalog = source
 
 
+## A brand-new coach: no race results, kit, welcomed clients or last roster.
+func new_coach() -> void:
+	achievements = []
+	kit = []
+	announced = []
+	clients.clear()
+
+
 ## A new season with `roster` (client ids, in order), or the introductory
 ## pair when it is empty. RosterRules.problem says whether a roster is allowed.
 func new_game(seed_value: int, roster: Array = []) -> void:

@@ -231,6 +231,18 @@ func _check_career() -> void:
 	var back := GameState.new(_catalog)
 	CareerSave.new(_catalog, CAREER_PATH).load_into(back)
 	_check(back.achievements == game.achievements and back.kit == game.kit, "career: the record loads back the same")
+	var season := SaveGame.new(_catalog, PATH)
+	_check(season.save(game.to_dict()) and season.save(game.to_dict()), "new coach: a season and its backup are on disk")
+	_check(season.clear() and not season.store.exists() and season.load_data().is_empty(), "new coach: the season save and its backup are gone")
+	var fresh := GameState.new(_catalog)
+	CareerSave.new(_catalog, CAREER_PATH).load_into(fresh)
+	fresh.new_coach()
+	_check(store.save(fresh), "new coach: the cleared record saves (%s)" % store.last_error())
+	var reopened := GameState.new(_catalog)
+	CareerSave.new(_catalog, CAREER_PATH).load_into(reopened)
+	reopened.new_game(7)
+	_check(reopened.kit.is_empty() and reopened.achievements.is_empty() and not reopened.owns("treadmill"), "new coach: the next launch has no kit or results")
+	_check(not Unlocks.is_open(reopened, "dev") and RosterRules.intro(reopened).size() == 2, "new coach: only the introductory pair can sign up")
 	game.achievements = ["finish", "olympics"]
 	_check(not store.save(game), "career: an unknown achievement is refused")
 	game.achievements = ["finish", "finish"]

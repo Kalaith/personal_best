@@ -3,6 +3,7 @@ extends RefCounted
 ## planner. Leaving mid-week replays that week from its start; every roll is
 ## seeded by week, so it plays out the same way given the same choices.
 const JsonSave = preload("res://addons/hatchery/storage/json_save.gd")
+const AtomicFile = preload("res://addons/hatchery/storage/atomic_file.gd")
 const DataRules = preload("res://addons/hatchery/core/data_rules.gd")
 const Balance = preload("res://addons/hatchery/core/balance.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
@@ -43,6 +44,17 @@ func save(game_data: Dictionary) -> bool:
 
 func last_error() -> String:
 	return store.last_error
+
+
+## Removes the season and every copy kept beside it, for a new coach. False
+## (with `last_error`) if a file could not be removed.
+func clear() -> bool:
+	for suffix in ["", AtomicFile.BAK, AtomicFile.TMP, AtomicFile.PREVIOUS]:
+		var file: String = store.path + suffix
+		if FileAccess.file_exists(file) and DirAccess.remove_absolute(ProjectSettings.globalize_path(file)) != OK:
+			store.last_error = "Could not clear the season save."
+			return false
+	return true
 
 
 ## Shape, bounds and coherence: everything GameState.restore and the screens
