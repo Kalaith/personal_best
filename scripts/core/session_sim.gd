@@ -355,7 +355,7 @@ func _resolve_encouragement(position: float) -> Dictionary:
 	}
 	var outcome: Dictionary
 	if hit.zone_id == best:
-		var text: String = catalog.lines.approach_right[personality] if steady else String(situation.right).format(words)
+		var text: String = String(catalog.lines.approach_right[personality]).format(words) if steady else String(situation.right).format(words)
 		outcome = {"grade": hit.grade, "score": Beats.grade_score(hit.grade), "text": text, "tone": "good"}
 		_change_rapport(Balance.number("encouragement.right_rapport"))
 		motivation_change += Balance.number("encouragement.right_motivation")
@@ -368,7 +368,7 @@ func _resolve_encouragement(position: float) -> Dictionary:
 		outcome = {"grade": "usual", "score": Beats.grade_score(hit.grade) * Balance.number("encouragement.usual_score"), "text": text, "tone": "warn"}
 		_lesson("change", 3.0, "When %s is %s, try %s encouragement, not their usual." % [words.name, words.state, words.best])
 	else:
-		var text: String = catalog.lines.approach_wrong[personality] if steady else String(situation.wrong).format(words)
+		var text: String = String(catalog.lines.approach_wrong[personality]).format(words) if steady else String(situation.wrong).format(words)
 		outcome = {"grade": "wrong", "score": Balance.number("bar.score_wrong_choice"), "text": text, "tone": "warn"}
 		_change_rapport(Balance.number("encouragement.wrong_rapport"))
 		if steady:

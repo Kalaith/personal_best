@@ -8,7 +8,7 @@ const Balance = preload("res://addons/hatchery/core/balance.gd")
 const Unlocks = preload("res://scripts/core/unlocks.gd")
 
 
-## The two-client introduction: Jordan and Peg.
+## The two-client introduction: Peg and Amara.
 static func intro(game: RefCounted) -> Array:
 	return Balance.list("campaign.intro_roster").duplicate()
 

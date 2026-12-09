@@ -220,9 +220,10 @@ func _check_career() -> void:
 	var earned: Array = Unlocks.record(game, [{"finished": true, "minutes": 238.4}, {"finished": false, "minutes": 400.0}])
 	_check(earned == ["finish", "sub5", "sub4"], "career: a 3:58 finish earns finish, sub5 and sub4 (got %s)" % str(earned))
 	_check(Unlocks.record(game, [{"finished": true, "minutes": 330.0}]).is_empty(), "career: an easier result earns nothing new")
-	_check(not Unlocks.is_open(game, "dev"), "career: Dev waits for a treadmill even after a sub-four")
+	_check(not Unlocks.is_open(game, "dev"), "career: Dev waits for a treadmill even after a sub-five")
 	game.pending = ["treadmill"]
 	_check(game.keep_kit() and Unlocks.is_open(game, "dev") and not Unlocks.is_open(game, "hannah"), "career: a treadmill on order signs up Dev, but not Hannah")
+	_check(not Unlocks.is_open(game, "jordan"), "career: Jordan still waits for a squat rack")
 	game.new_game(6)
 	_check(game.owns("treadmill") and game.cash == 0, "career: the next season opens with the treadmill and no money")
 	var store := CareerSave.new(_catalog, CAREER_PATH)

@@ -19,14 +19,14 @@
 		{"id": "informative", "name": "Informative", "line": "This is the bit that builds your aerobic engine. Hold it here.", "color": "8fb36a"}
 	],
 	"approach_right": {
-		"competitive": "Jordan grins and digs in. \"Not a chance.\"",
-		"anxious": "Peg's shoulders drop. She breathes out and keeps going.",
+		"competitive": "{name} grins and digs in. \"Not a chance.\"",
+		"anxious": "{name}'s shoulders drop. A long breath out, and on they go.",
 		"social": "They laugh and pick up the rhythm.",
 		"analytical": "They nod. Knowing why makes it easier."
 	},
 	"approach_wrong": {
-		"competitive": "Jordan rolls his eyes. Gentle talk bores him.",
-		"anxious": "Peg tenses up. Pressure makes her worry she's failing.",
+		"competitive": "{name} rolls their eyes. Gentle talk is boring.",
+		"anxious": "{name} tenses up. Pressure feels like failing.",
 		"social": "They go quiet. The mood dips.",
 		"analytical": "They frown. That didn't tell them anything."
 	},

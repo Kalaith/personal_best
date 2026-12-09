@@ -29,7 +29,7 @@ const ROSTERS: Array = [
 	[],
 	["amara", "dev", "sione", "hannah", "mei"],
 	["frank", "mei", "peg"],
-	["jordan", "hannah", "dev", "amara", "frank"],
+	["jordan", "hannah", "dev", "sione", "frank"],
 	["sione", "peg", "amara"],
 ]
 ## Pass `-- trace` after the script to print every week of the first good season.

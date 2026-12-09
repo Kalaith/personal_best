@@ -274,16 +274,20 @@ rates: review after playtesting.
 
 ## Clients sign up from the shed's record (9 December 2026)
 
-- A new coach can pick only Jordan and Peg. Everyone else waits for a race
+- A new coach can pick only Peg and Amara (Jordan started there, but his
+  3:30 goal opened three tiers in the first season and made the start too
+  easy; Amara's 4:30 opens Finisher and Under five). Everyone else waits for a race
   result that speaks to their personality, earned by any client in any
   season and kept in `user://personal_best_career.json` (not the season
   save, so a new season never clears it):
   - **Finisher** (anyone crosses the line inside the 6:00 cut-off): Mei
     (analytical, wants proof the shed can get a beginner there) and Frank
     (social, hears it on the harbour front).
-  - **Under five**: Amara (social, the ward talks) and Sione (anxious, his
-    daughters show him a runner who didn't let anyone down).
-  - **Under four**: Dev (analytical, a data point for his model).
+  - **Under five**: Sione (anxious, his daughters show him a runner who
+    didn't let anyone down) and Dev (analytical, a data point for his model).
+  - **Under four**: Jordan (competitive, wants to beat it; also wants a
+    squat rack). Dev is the first client who can run under four (about 3:50
+    well coached), so the ladder always has a next step.
   - **Under three**: Hannah (competitive, only a sub-three coach is worth
     her time).
 - "Finish a marathon" and "under 6 hours" were one result (the cut-off is
@@ -293,14 +297,13 @@ rates: review after playtesting.
   capped at 93 % of the client's own goal at full readiness. It stays as the
   long-term goal for future gear and for running Jordan again; Hannah stays
   locked until then.
-- Unlocks are not ordered hardest-last by goal: Jordan's goal already beats
-  four of them, so a good first season usually opens Finisher, Under five and
-  Under four at once.
+- Any coach's first season with Peg and Amara opens Finisher and Under
+  five (season_sim: Amara 4:22 good, 4:30 average, 4:46 careless).
 - The record is also rebuilt from a finished season's save at launch, so a
   failed write of the record loses nothing for good.
 - **Clients also want their kit in the shed**, and **kit now stays between
-  seasons** (each season still opens with $0). Frank and Amara want foam
-  rollers (slow recovery, wrecked sleep), Mei a heart-rate monitor (the
+  seasons** (each season still opens with $0). Frank wants foam rollers
+  (slow recovery), Jordan a barbell and rack, Mei a heart-rate monitor (the
   numbers), Dev a treadmill (its pace display stops him starting too fast),
   Sione a rowing machine (low-impact endurance) and Hannah a track
   membership (an ex-800 m runner). Foam rollers, rowing machine and treadmill
