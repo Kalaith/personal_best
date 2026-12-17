@@ -51,7 +51,7 @@ func _valid(data: Dictionary) -> bool:
 		errors.append("career: no achievements list")
 		return false
 	# `kit` and `announced` came after the first records, so may be missing.
-	_check_ids(data.achievements, Unlocks.ids(), "achievement")
+	errors.append_array(Unlocks.list().save_problems(data.achievements, "career"))
 	_check_ids(data.get("kit", []), catalog.shop_order, "kit")
 	_check_ids(data.get("announced", []), catalog.clients.map(func(entry: Dictionary) -> String: return entry.id), "client")
 	return errors.is_empty()

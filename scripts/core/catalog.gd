@@ -6,6 +6,7 @@ extends RefCounted
 const JsonIO = preload("res://addons/hatchery/core/json_io.gd")
 const DataRules = preload("res://addons/hatchery/core/data_rules.gd")
 const Balance = preload("res://addons/hatchery/core/balance.gd")
+const Achievements = preload("res://addons/hatchery/core/achievements.gd")
 const Encouragement = preload("res://scripts/core/encouragement.gd")
 
 const ATTRIBUTES: Array[String] = ["endurance", "pace", "strength", "recovery", "knowledge"]
@@ -305,16 +306,12 @@ func _load_clients(data: Dictionary) -> void:
 ## Achievements are unique and ordered easiest first; every client's unlock
 ## names one, the kit they want in the shed, and says why they signed up.
 func _check_achievements() -> void:
-	var rules := DataRules.new(errors, "balance.achievements")
-	var entries: Array = Balance.list("achievements")
-	rules.unique_ids(entries)
-	var ids: Array = []
-	for entry in entries:
-		var check := DataRules.new(errors, "balance.achievements[%s]" % str(entry.get("id", "?")))
-		check.text(entry, "name")
-		check.text(entry, "describe")
-		check.optional(entry, "under_minutes", "integer_between", [1, Balance.integer("event.cutoff_minutes")])
-		ids.append(entry.get("id"))
+	var achievements := Achievements.new()
+	achievements.load_entries(Balance.list("achievements"), errors, "balance.achievements", ["name", "describe"])
+	var ids: Array = achievements.ids
+	for id in ids:
+		var check := DataRules.new(errors, "balance.achievements[%s]" % id)
+		check.optional(achievements.entry(id), "under_minutes", "integer_between", [1, Balance.integer("event.cutoff_minutes")])
 	for entry in clients:
 		if not entry.has("unlock"):
 			continue
